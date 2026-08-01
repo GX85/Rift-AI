@@ -1399,7 +1399,11 @@ export function CodeWorkspace({ name, email, avatar, onSignOut, onHome }: Props)
         </section>
 
         <footer className="acode-compose-wrap">
-          {error && <div className="acode-error">{error}</div>}
+          {error && (
+            <div className="acode-error" style={{ color: '#fb7185', background: '#3f1f26', padding: '10px 14px', borderRadius: '12px', fontSize: '13px', marginBottom: '8px', border: '1px solid #f43f5e33' }}>
+              <strong>Ошибка:</strong> {error}
+            </div>
+          )}
           {attached && (
             <div className="acode-file">
               <span>📎 {attached.name}</span>

@@ -328,24 +328,29 @@ async function invokeAi(
 ): Promise<string> {
   if (signal?.aborted) throw new DOMException('Запрос отменён', 'AbortError');
 
-  const { data, error } = await supabase.functions.invoke('ai', {
-    body: {
-      prompt,
-      system,
-      history: normalizeHistory(options?.history),
-      temperature: options?.temperature,
-      maxTokens: options?.maxTokens,
-      model: options?.model,
-    },
-  });
+  try {
+    const { data, error } = await supabase.functions.invoke('ai', {
+      body: {
+        prompt,
+        system,
+        history: normalizeHistory(options?.history),
+        temperature: options?.temperature,
+        maxTokens: options?.maxTokens,
+        model: options?.model,
+      },
+    });
 
-  if (signal?.aborted) throw new DOMException('Запрос отменён', 'AbortError');
-  if (error) throw new Error(error.message || 'AI-функция Supabase вернула ошибку.');
+    if (signal?.aborted) throw new DOMException('Запрос отменён', 'AbortError');
+    if (error) throw new Error(error.message || 'AI-функция Supabase вернула ошибку.');
 
-  const response = data as AiResponse | null;
-  const text = response?.text ?? response?.imageUrl ?? response?.url ?? '';
-  if (!text) throw new Error('AI-функция вернула пустой ответ.');
-  return text;
+    const response = data as AiResponse | null;
+    const text = response?.text ?? response?.imageUrl ?? response?.url ?? '';
+    if (!text) throw new Error('AI-функция вернула пустой ответ.');
+    return text;
+  } catch (err) {
+    if (signal?.aborted) throw new DOMException('Запрос отменён', 'AbortError');
+    throw new Error(err instanceof Error ? err.message : 'Сбой при отправке запроса к ИИ-ассистенту.');
+  }
 }
 
 export function hasDesktop(): boolean {
