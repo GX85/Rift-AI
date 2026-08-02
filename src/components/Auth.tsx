@@ -5,15 +5,15 @@ import { Icon } from './Icons';
 // Возможности (бесплатно) и привилегии Plus — для главного экрана.
 const PLUS_PERKS = [
   { icon: 'star', title: 'Без лимитов', text: 'Сколько угодно сообщений — у бесплатного есть лимит.' },
-  { icon: 'globe', title: 'MVP и сайты', text: 'Опиши продукт — Amethyst соберёт структуру, лендинг и готовый HTML.' },
+  { icon: 'globe', title: 'MVP и сайты', text: 'Опиши продукт — Seal соберёт структуру, лендинг и готовый HTML.' },
   { icon: 'attach', title: 'Разбор кода', text: 'Прикрепляй файлы, ищи ошибки и получай понятные исправления.' },
-  { icon: 'memory', title: 'Бизнес-память', text: 'Amethyst помнит факты о проекте, клиентах и целях во всех чатах.' },
+  { icon: 'memory', title: 'Бизнес-память', text: 'Seal помнит факты о проекте, клиентах и целях во всех чатах.' },
   { icon: 'volume', title: 'Питчи и тексты', text: 'Генерируй офферы, CTA, сообщения для продаж и короткие презентации.' },
   { icon: 'image', title: 'Визуалы для продукта', text: 'Создавай иконки, hero-изображения и материалы для лендинга.' },
   { icon: 'game', title: 'Прототипы', text: 'Быстро проверяй идеи через интерактивные HTML-прототипы.' },
 ];
 
-const ACCESS_CODES = ['itsamethyst', 'amethystai', 'amethystplus'];
+const ACCESS_CODES = ['itsseal', 'sealai', 'sealplus', 'itsamethyst', 'amethystai', 'amethystplus'];
 
 const LANDING_PROMPTS = [
   'Создай MVP приложения для моей идеи',
@@ -26,7 +26,7 @@ const REVIEWS = [
   {
     name: 'Айбар',
     role: 'ученик nFactorial Teens',
-    text: 'Amethyst помог быстро собрать прототип сайта и объяснил код нормальным языком.',
+    text: 'Seal помог быстро собрать прототип сайта и объяснил код нормальным языком.',
   },
   {
     name: 'Алия',
@@ -67,19 +67,19 @@ export function PlatformChoice({
     <main className="platform-page">
       <section className="platform-shell">
         <p className="platform-kicker">
-          <img className="brand-pixel-logo" src="/amethyst-icon.svg" alt="" />
-          Amethyst AI
+          <img className="brand-pixel-logo" src="/seal-icon.svg" alt="" />
+          Seal AI
         </p>
         <h1>Выбери вход</h1>
         <p className="platform-sub">
-          Укажи, откуда заходишь. Amethyst откроет подходящую версию платформы.
+          Укажи, откуда заходишь. Seal откроет подходящую версию платформы.
         </p>
         <div className="platform-flow" aria-label="Порядок входа">
           <span>Платформа</span>
           <i />
           <span>Главный экран</span>
           <i />
-          <span>Amethyst AI</span>
+          <span>Seal AI</span>
         </div>
         <div className="platform-detect">
           Сейчас похоже на: <b>{phoneLike ? 'телефон / планшет' : 'компьютер'}</b>
@@ -91,7 +91,7 @@ export function PlatformChoice({
               <span />
               <span />
               <span />
-              <b>amethyst.ai</b>
+              <b>seal.ai</b>
             </div>
             <div className="platform-window-body">
               <div>
@@ -155,7 +155,7 @@ export function Landing({ onEnter }: { onEnter?: () => void }) {
     if (onEnter) {
       const normalizedCode = accessCode.trim().toLowerCase().replace(/[^a-z0-9]/g, '');
       if (!ACCESS_CODES.includes(normalizedCode)) {
-        setMessage("Введи код доступа: It'sAmethyst, AmethystAI или AmethystPlus.");
+        setMessage("Введи код доступа: It'sSeal, SealAI или SealPlus.");
         return;
       }
       if (wish.trim()) localStorage.setItem('rift_wish', wish.trim());
@@ -178,8 +178,8 @@ export function Landing({ onEnter }: { onEnter?: () => void }) {
       </div>
       <nav className="hero-nav">
         <div className="hero-logo">
-          <img className="brand-pixel-logo" src="/amethyst-icon.svg" alt="" />
-          Amethyst<span>AI</span>
+          <img className="brand-pixel-logo" src="/seal-icon.svg" alt="" />
+          Seal<span>AI</span>
         </div>
         <div className="hero-links">
           <a href="#plus">Продукт</a>
@@ -203,7 +203,7 @@ export function Landing({ onEnter }: { onEnter?: () => void }) {
           и бизнес
         </h1>
         <p className="hero-p">
-          Amethyst работает на Gemini и помогает писать код, чинить ошибки, собирать MVP, лендинги, web-app прототипы и планы продаж.
+          Seal работает на Gemini и помогает писать код, чинить ошибки, собирать MVP, лендинги, web-app прототипы и планы продаж.
         </p>
 
         {onEnter && (
@@ -226,7 +226,7 @@ export function Landing({ onEnter }: { onEnter?: () => void }) {
             Открыть по коду
           </button>
         )}
-        <p className="cta-note">{onEnter ? "Google-вход основной. Коды для демо: It'sAmethyst, AmethystAI, AmethystPlus" : 'Без паролей — вход за пару секунд.'}</p>
+        <p className="cta-note">{onEnter ? "Google-вход основной. Коды для демо: It'sSeal, SealAI, SealPlus" : 'Без паролей — вход за пару секунд.'}</p>
 
         <form className="composer" onSubmit={onSubmit}>
           <textarea
@@ -265,11 +265,11 @@ export function Landing({ onEnter }: { onEnter?: () => void }) {
         {message && <p className="message hero-msg">{message}</p>}
       </header>
 
-      {/* Amethyst Plus — характеристики */}
+      {/* Seal Plus — характеристики */}
       <section className="features" id="plus">
         <div className="plus-head">
           <span className="plus-chip">
-            <Icon name="star" size={14} /> Amethyst Plus
+            <Icon name="star" size={14} /> Seal Plus
           </span>
           <h2 className="features-h">Больше силы для проектов</h2>
           <p className="plus-sub">Активируется по коду. Открывает больше функций для разработки, MVP и бизнес-задач.</p>
@@ -287,7 +287,7 @@ export function Landing({ onEnter }: { onEnter?: () => void }) {
         </div>
       </section>
 
-      <footer className="landing-footer">Amethyst AI · работает на Gemini</footer>
+      <footer className="landing-footer">Seal AI · работает на Gemini</footer>
     </div>
   );
 }
@@ -297,8 +297,8 @@ export function ReviewsPage() {
     <main className="reviews-page">
       <nav className="hero-nav reviews-nav">
         <a className="hero-logo" href="/">
-          <img className="brand-pixel-logo" src="/amethyst-icon.svg" alt="" />
-          Amethyst<span>AI</span>
+          <img className="brand-pixel-logo" src="/seal-icon.svg" alt="" />
+          Seal<span>AI</span>
         </a>
         <a className="nav-open" href="/">
           Открыть
@@ -309,7 +309,7 @@ export function ReviewsPage() {
         <div className="hero-pill">
           <span className="dot" /> Отзывы
         </div>
-        <h1 className="reviews-title">Что говорят об Amethyst AI</h1>
+        <h1 className="reviews-title">Что говорят об Seal AI</h1>
         <p className="reviews-sub">
           Публичная страница отзывов: её можно открыть без входа, отправить по ссылке или показать через QR-код.
         </p>

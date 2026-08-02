@@ -13,7 +13,7 @@ type MobileEntryProps = {
   onEnter: () => void;
 };
 
-const ACCESS_CODES = ['ITSAMETHYST', 'AMETHYSTAI', 'AMETHYSTPLUS'];
+const ACCESS_CODES = ['ITSSEAL', 'SEALAI', 'SEALPLUS', 'ITSAMETHYST', 'AMETHYSTAI', 'AMETHYSTPLUS'];
 
 function currentMobileUrl() {
   if (typeof window === 'undefined') return 'https://rift-ai-kzjh.vercel.app/mobile';
@@ -186,9 +186,9 @@ export function MobileQrPage() {
     <main className="mobile-qr-page">
       <section className="mobile-qr-card">
         <div className="mobile-app-icon">
-          <img className="brand-pixel-logo" src="/amethyst-icon.svg" alt="" />
+          <img className="brand-pixel-logo" src="/seal-icon.svg" alt="" />
         </div>
-        <p className="mobile-kicker">Amethyst Mobile</p>
+        <p className="mobile-kicker">Seal Mobile</p>
         <h1>Открой на телефоне</h1>
         <p>Наведи камеру iPhone или Android на QR. Откроется отдельная мобильная версия приложения.</p>
         <QrCode value={url} />
@@ -209,7 +209,7 @@ export function MobileEntry({ onEnter }: MobileEntryProps) {
   function submit() {
     const normalized = code.trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
     if (!ACCESS_CODES.includes(normalized)) {
-      setMessage("Код: It'sAmethyst, AmethystAI или AmethystPlus");
+      setMessage("Код: It'sSeal, SealAI или SealPlus");
       return;
     }
     onEnter();
@@ -219,10 +219,10 @@ export function MobileEntry({ onEnter }: MobileEntryProps) {
     <main className="mobile-entry">
       <section className="mobile-entry-card">
         <div className="mobile-app-icon">
-          <img className="brand-pixel-logo" src="/amethyst-icon.svg" alt="" />
+          <img className="brand-pixel-logo" src="/seal-icon.svg" alt="" />
         </div>
         <p className="mobile-kicker">Mobile app</p>
-        <h1>Amethyst</h1>
+        <h1>Seal</h1>
         <p>Мобильная версия для кода: чат, ошибки, review, файлы и генерация web-app прототипов.</p>
         <input
           value={code}

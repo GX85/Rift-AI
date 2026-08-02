@@ -121,6 +121,7 @@ export function InteractionEffects() {
     }
 
     function playKeyClick(soft = false) {
+      if (document.documentElement.classList.contains('no-thocks')) return;
       const kit = ensureAudio();
       if (!kit) return;
       const now = kit.ctx.currentTime;
