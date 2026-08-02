@@ -1,5 +1,5 @@
 {
-  "name": "amethyst-ai",
+  "name": "seal-ai",
   "private": true,
   "version": "1.0.0",
   "type": "module",
@@ -38,8 +38,8 @@
     "wait-on": "^8.0.1"
   },
   "build": {
-    "appId": "ai.amethyst.desktop",
-    "productName": "Amethyst AI",
+    "appId": "ai.seal.desktop",
+    "productName": "Seal AI",
     "files": [
       "dist/**/*",
       "electron/**/*"

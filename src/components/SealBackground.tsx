@@ -99,7 +99,7 @@ function makeDust() {
   );
 }
 
-export function AmethystBackground() {
+export function SealBackground() {
   const hostRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -182,5 +182,5 @@ export function AmethystBackground() {
     };
   }, []);
 
-  return <div ref={hostRef} className="amethyst-bg" aria-hidden />;
+  return <div ref={hostRef} className="seal-bg" aria-hidden />;
 }

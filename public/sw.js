@@ -1,11 +1,11 @@
-const CACHE_NAME = 'amethyst-mobile-v9-login-logo-builder-20260626';
+const CACHE_NAME = 'seal-mobile-v9-login-logo-builder-20260626';
 const APP_SHELL = [
   '/',
   '/mobile',
   '/qr',
   '/manifest.webmanifest',
-  '/amethyst-icon.svg',
-  '/amethyst-mobile-qr.png',
+  '/seal-icon.svg',
+  '/seal-mobile-qr.png',
 ];
 
 self.addEventListener('install', (event) => {
