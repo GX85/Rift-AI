@@ -2,12 +2,12 @@
 cd /d "%~dp0"
 set LOG=%~dp0PUSH_LOG.txt
 
-echo ==== Amethyst AI deploy log ==== > "%LOG%"
+echo ==== Seal AI deploy log ==== > "%LOG%"
 echo Started: %date% %time% >> "%LOG%"
 echo Folder: %cd% >> "%LOG%"
 echo. >> "%LOG%"
 
-echo Building Amethyst AI...
+echo Building Seal AI...
 echo ==== npm.cmd run build ==== >> "%LOG%"
 call npm.cmd run build >> "%LOG%" 2>&1
 if errorlevel 1 (

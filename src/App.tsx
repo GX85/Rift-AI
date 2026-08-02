@@ -187,7 +187,7 @@ export default function App() {
 
     const mobileProfile = session
       ? profileOf(session)
-      : { email: 'guest@amethyst.local', name: 'Гость', avatar: '' };
+      : { email: 'guest@seal.local', name: 'Гость', avatar: '' };
 
     return (
       <>
@@ -215,7 +215,7 @@ export default function App() {
 
   const p = session
     ? profileOf(session)
-    : { email: 'guest@amethyst.local', name: 'Гость', avatar: '' };
+    : { email: 'guest@seal.local', name: 'Гость', avatar: '' };
 
   // Главный экран после входа: тот же лендинг, но кнопки открывают чат (без повторного входа).
   if (view === 'home')

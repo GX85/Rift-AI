@@ -48,15 +48,15 @@ type SpeechWindow = Window & {
   SpeechRecognition?: SpeechRecognitionConstructor;
 };
 
-// Единственная модель — Amethyst (специализация только на разработке).
+// Единственная модель — Seal (специализация только на разработке).
 const RIFT = {
-  name: 'Amethyst',
-  tagline: 'ИИ для кода, приложений и отладки',
+  name: 'Seal',
+  tagline: 'ИИ для вайбкодинга под lo-fi 🦭',
   temperature: 0.35,
   persona:
-    'Ты — Amethyst, специализированный ИИ для программирования в духе Codex: пишешь рабочий код, исправляешь ошибки, ' +
+    'Ты — Seal, специализированный ИИ для вайбкодинга и программирования в потоке: пишешь рабочий код, исправляешь ошибки, ' +
     'проектируешь приложения, объясняешь сложные места простым языком и помогаешь доводить проект до запуска. ' +
-    'Всегда отвечай как инженер: конкретно, проверяемо, без воды и без выдуманных API.',
+    'Всегда отвечай как дружелюбный и мудрый Seal: поддерживающе, используя уютные смайлики (особенно 🦭), конкретно, проверяемо и без воды.',
   suggests: [
     'Создай React + TypeScript компонент',
     'Улучши этот код и найди баги',
@@ -88,12 +88,12 @@ const GAME_PRESETS: CreatorPreset[] = [
 
 const IMAGE_PRESETS: CreatorPreset[] = [
   { label: 'Hero 3D', prompt: '3D hero background: кубический аметистовый фрактал, темная сцена, мягкое свечение, cinematic light' },
-  { label: 'Логотип', prompt: 'Минималистичный логотип Amethyst AI: кристалл, бело-фиолетовая палитра, чистый tech style' },
+  { label: 'Логотип', prompt: 'Минималистичный логотип Seal AI: кристалл, бело-фиолетовая палитра, чистый tech style' },
   { label: 'Персонаж', prompt: '3D персонаж AI-ассистента из аметиста, дружелюбный, glossy material, studio render' },
-  { label: 'Иконка', prompt: 'App icon для Amethyst AI: объемный фиолетовый кристалл на темном фоне, high detail' },
+  { label: 'Иконка', prompt: 'App icon для Seal AI: объемный фиолетовый кристалл на темном фоне, high detail' },
 ];
 
-// Инструменты доступны, когда Amethyst работает в десктоп-версии (управление ПК).
+// Инструменты доступны, когда Seal работает в десктоп-версии (управление ПК).
 const DESKTOP_NOTE =
   '\n\nВ desktop-версии есть безопасный Computer Control Plugin: systemInfo, openUrl, openApp из allowlist, listDir/readFile/writeFile только внутри папки пользователя или проекта, showItem. ' +
   'Не обещай произвольный shell и не проси опасные команды. Для действий с ПК используй только разрешенные операции и объясняй результат коротко.';
@@ -129,7 +129,7 @@ const CREATION_RULES = `
 • Для кода используй markdown-блоки с языком.
 • Для нескольких файлов пиши путь файла перед каждым блоком.
 • Держи объяснение коротким, если пользователь не просит подробно.
-• Запоминай контекст текущего проекта: Amethyst, Vite + React + TypeScript, Supabase, Vercel.
+• Запоминай контекст текущего проекта: Seal, Vite + React + TypeScript, Supabase, Vercel.
 
 Качество функций:
 • Всегда проверяй, что результат можно использовать сразу: скачать, вставить, запустить, открыть или применить.
@@ -138,7 +138,7 @@ const CREATION_RULES = `
 `;
 
 const ACTIVE_KEY = 'rift_active_v2';
-const REVIEWS_KEY = 'amethyst_reviews_v1';
+const REVIEWS_KEY = 'seal_reviews_v1';
 
 function loadReviews(): Review[] {
   try {
@@ -148,7 +148,7 @@ function loadReviews(): Review[] {
     /* ignore */
   }
   return [
-    { id: 'r1', name: 'Айбар', text: 'Amethyst помог быстро собрать прототип и объяснил код простыми словами.', createdAt: Date.now() - 86400000 },
+    { id: 'r1', name: 'Айбар', text: 'Seal помог быстро собрать прототип и объяснил код простыми словами.', createdAt: Date.now() - 86400000 },
     { id: 'r2', name: 'Алия', text: 'Удобно, что можно делать сайты, игры и идеи для проекта в одном месте.', createdAt: Date.now() - 43200000 },
   ];
 }
@@ -221,7 +221,7 @@ export function Workspace({
   const [search, setSearch] = useState('');
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editTitle, setEditTitle] = useState('');
-  // Amethyst Plus
+  // Seal Plus
   const [plus, setPlusState] = useState<boolean>(true);
   const [usage, setUsage] = useState(getUsage());
   const [showPlus, setShowPlus] = useState(false);
@@ -338,7 +338,7 @@ export function Workspace({
     const t = title.trim() || 'Новый чат';
     setChats((prev) => prev.map((c) => (c.id === id ? { ...c, title: t } : c)));
     const c = chats.find((x) => x.id === id);
-    if (c && c.messages.length) saveChat({ id: c.id, title: t, model: 'amethyst', messages: c.messages, updatedAt: c.updatedAt });
+    if (c && c.messages.length) saveChat({ id: c.id, title: t, model: 'seal', messages: c.messages, updatedAt: c.updatedAt });
     setEditingId(null);
   }
   function clearAll() {
@@ -354,7 +354,7 @@ export function Workspace({
     setCodeMsg('Проверяем код…');
     if (await redeem(code)) {
       setPlusState(true);
-      setCodeMsg('✓ Amethyst Plus активирован! Все функции открыты.');
+      setCodeMsg('✓ Seal Plus активирован! Все функции открыты.');
       setCode('');
     } else {
       setCodeMsg('Неверный код. Проверь и попробуй снова.');
@@ -505,7 +505,7 @@ export function Workspace({
   function downloadImage(url: string) {
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'amethyst-image.png';
+    a.download = 'seal-image.png';
     a.click();
   }
   function saveFile(html: string, filename: string) {
@@ -521,7 +521,7 @@ export function Workspace({
     if (!active) return;
     const md =
       `# ${active.title}\n\n` +
-      active.messages.map((m) => `**${m.role === 'user' ? 'Я' : 'Amethyst'}:**\n\n${m.content}`).join('\n\n---\n\n');
+      active.messages.map((m) => `**${m.role === 'user' ? 'Я' : 'Seal'}:**\n\n${m.content}`).join('\n\n---\n\n');
     saveFile(md, (active.title || 'chat').replace(/[^\wа-яА-Я -]/g, '').slice(0, 40) + '.md');
   }
   async function onPickFile(e: React.ChangeEvent<HTMLInputElement>) {
@@ -603,14 +603,14 @@ export function Workspace({
     }
     setUsage(incUsage());
     if (plus && tts) speak(full);
-    saveChat({ id: chatId, title, model: 'amethyst', messages: [...base, { id: botId, role: 'assistant', content: full }], updatedAt: Date.now() });
+    saveChat({ id: chatId, title, model: 'seal', messages: [...base, { id: botId, role: 'assistant', content: full }], updatedAt: Date.now() });
   }
 
   async function submit(text: string) {
     const t = text.trim();
     if (!t || sending || !active) return;
     if (!plus && usage >= FREE_LIMIT) {
-      setError(`Лимит ${FREE_LIMIT} сообщений исчерпан. Активируй Amethyst Plus — лимита нет.`);
+      setError(`Лимит ${FREE_LIMIT} сообщений исчерпан. Активируй Seal Plus — лимита нет.`);
       setShowPlus(true);
       return;
     }
@@ -767,7 +767,7 @@ export function Workspace({
         <div className="side-top">
           <button className="side-logo" onClick={onHome} title="На главный экран">
             <span className="side-logo-text">
-              Amethyst<span>AI</span>
+              Seal<span>AI</span>
             </span>
           </button>
           <button className="icon-only side-collapse" onClick={() => setCollapsed(true)} title="Свернуть">
@@ -800,7 +800,7 @@ export function Workspace({
 
         <button className="plus-banner on" onClick={() => setShowSettings(true)}>
           <div className="plus-banner-title">
-            <Icon name="star" size={15} /> Amethyst
+            <Icon name="star" size={15} /> Seal
             <span className="plus-dot">Gemini</span>
           </div>
           <div className="plus-banner-sub">Код · отладка · приложения · файлы</div>
@@ -890,7 +890,7 @@ export function Workspace({
               <span>A</span>
             </div>
             <div>
-              <div className="ws-bar-name">Amethyst</div>
+              <div className="ws-bar-name">Seal</div>
               <div className="ws-bar-tag">{hasDesktop() ? 'ПК-агент подключён' : RIFT.tagline}</div>
             </div>
           </div>
@@ -904,7 +904,7 @@ export function Workspace({
             <div className="hero-chat-logo" aria-hidden>
               <span className="mono-product-mark hero">AI</span>
             </div>
-            <h1 className="hero-chat-title">Amethyst</h1>
+            <h1 className="hero-chat-title">Seal</h1>
             <p className="hero-chat-sub">Опиши задачу, вставь ошибку или прикрепи файл. Я помогу написать, понять и починить код.</p>
             <div className="hero-chat-box">{composer}</div>
             {error && <p className="composer-error">{error}</p>}
@@ -964,7 +964,7 @@ export function Workspace({
                                 <button
                                   className="copy-btn"
                                   onClick={() => (plus ? speak(m.content) : setShowPlus(true))}
-                                  title={plus ? 'Озвучить' : 'Озвучка — в Amethyst Plus'}
+                                  title={plus ? 'Озвучить' : 'Озвучка — в Seal Plus'}
                                 >
                                   <Icon name="volume" size={14} /> озвучить
                                 </button>
@@ -993,7 +993,7 @@ export function Workspace({
                 </p>
               )}
               {composer}
-              <p className="cbox-hint">Amethyst · работает на Gemini</p>
+              <p className="cbox-hint">Seal · работает на Gemini</p>
             </div>
           </>
         )}
@@ -1039,7 +1039,7 @@ export function Workspace({
             <button className="set-row" onClick={toggleTts}>
               <div className="set-text">
                 <div className="set-title">Озвучка ответов</div>
-                <div className="set-desc">Amethyst читает ответы голосом</div>
+                <div className="set-desc">Seal читает ответы голосом</div>
               </div>
               <span className={`switch ${tts && plus ? 'on' : ''}`}>
                 <span className="knob" />
@@ -1087,7 +1087,7 @@ export function Workspace({
                 ⎋ Выйти из аккаунта
               </button>
             </div>
-            <div className="set-foot">Amethyst · работает на Gemini</div>
+            <div className="set-foot">Seal · работает на Gemini</div>
           </div>
         </div>
       )}
@@ -1098,7 +1098,7 @@ export function Workspace({
           <div className="modal reviews-modal" onClick={(e) => e.stopPropagation()}>
             <div className="modal-head">
               <div>
-                <h3>Отзывы об Amethyst</h3>
+                <h3>Отзывы об Seal</h3>
                 <p className="reviews-modal-sub">Публичное табло. Отзыв можно оставить без регистрации.</p>
               </div>
               <button className="icon-only" onClick={() => setShowReviews(false)}>
@@ -1162,12 +1162,12 @@ export function Workspace({
         </div>
       )}
 
-      {/* Amethyst Plus */}
+      {/* Seal Plus */}
       {showPlus && (
         <div className="modal-scrim" onClick={() => setShowPlus(false)}>
           <div className="modal" onClick={(e) => e.stopPropagation()}>
             <div className="modal-head">
-              <h3>✦ Amethyst Plus {plus && <span className="plus-tag">активен</span>}</h3>
+              <h3>✦ Seal Plus {plus && <span className="plus-tag">активен</span>}</h3>
               <button className="icon-only" onClick={() => setShowPlus(false)}>
                 ✕
               </button>
@@ -1181,7 +1181,7 @@ export function Workspace({
               <li><b>Память 20 ГБ</b>, <b>озвучка</b>, <b>темы</b>, <b>файлы</b>, длинные ответы</li>
             </ul>
             {plus ? (
-              <div className="plus-active-box">✓ Amethyst Plus активен — все функции открыты.</div>
+              <div className="plus-active-box">✓ Seal Plus активен — все функции открыты.</div>
             ) : (
               <>
                 <div className="set-label">Активация по коду</div>
@@ -1192,7 +1192,7 @@ export function Workspace({
                 {codeMsg && <p className="redeem-msg">{codeMsg}</p>}
               </>
             )}
-            <div className="set-foot">Код можно получить у администратора Amethyst.</div>
+            <div className="set-foot">Код можно получить у администратора Seal.</div>
           </div>
         </div>
       )}
@@ -1208,7 +1208,7 @@ export function Workspace({
               </button>
             </div>
             <p className="muted-line">
-              Amethyst помнит эти факты во всех чатах. Запас: {(memoryBytes(memory) / 1024).toFixed(1)} КБ из {plus ? '20 ГБ' : '1 ГБ'}.
+              Seal помнит эти факты во всех чатах. Запас: {(memoryBytes(memory) / 1024).toFixed(1)} КБ из {plus ? '20 ГБ' : '1 ГБ'}.
             </p>
             <div className="mem-bar">
               <span style={{ width: `${Math.min(100, (memoryBytes(memory) / (plus ? MEM_PLUS : MEM_FREE)) * 100) || 0.5}%` }} />
@@ -1219,7 +1219,7 @@ export function Workspace({
             </div>
             <div className="mem-list">
               {memory.length === 0 ? (
-                <div className="chat-empty-hint">Память пуста — добавь, что Amethyst должен помнить.</div>
+                <div className="chat-empty-hint">Память пуста — добавь, что Seal должен помнить.</div>
               ) : (
                 memory.map((m, i) => (
                   <div key={i} className="mem-item">
@@ -1242,7 +1242,7 @@ export function Workspace({
             <div className="modal-head">
               <div>
                 <h3>Студия приложений</h3>
-                <p className="reviews-modal-sub">Опиши web-app. Amethyst соберёт рабочий прототип с UI, состояниями и кодом.</p>
+                <p className="reviews-modal-sub">Опиши web-app. Seal соберёт рабочий прототип с UI, состояниями и кодом.</p>
               </div>
               <button className="icon-only" onClick={() => setShowApp(false)}>
                 ✕
@@ -1264,7 +1264,7 @@ export function Workspace({
                 </button>
               ))}
             </div>
-            {appBusy && <p className="muted-line">Amethyst собирает приложение…</p>}
+            {appBusy && <p className="muted-line">Seal собирает приложение…</p>}
             {appErr && <p className="composer-error">{appErr}</p>}
             {appHtml && (
               <>
@@ -1318,7 +1318,7 @@ export function Workspace({
                 </button>
               ))}
             </div>
-            {siteBusy && <p className="muted-line">Amethyst собирает сайт…</p>}
+            {siteBusy && <p className="muted-line">Seal собирает сайт…</p>}
             {siteErr && <p className="composer-error">{siteErr}</p>}
             {siteHtml && (
               <>
@@ -1372,7 +1372,7 @@ export function Workspace({
                 </button>
               ))}
             </div>
-            {gameBusy && <p className="muted-line">Amethyst собирает игру…</p>}
+            {gameBusy && <p className="muted-line">Seal собирает игру…</p>}
             {gameErr && <p className="composer-error">{gameErr}</p>}
             {gameHtml && (
               <>
@@ -1426,7 +1426,7 @@ export function Workspace({
                 </button>
               ))}
             </div>
-            {imgBusy && <p className="muted-line">Amethyst рисует картинку…</p>}
+            {imgBusy && <p className="muted-line">Seal рисует картинку…</p>}
             {imgErr && <p className="composer-error">{imgErr}</p>}
             {imgUrl && (
               <>

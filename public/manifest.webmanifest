@@ -1,7 +1,7 @@
 {
-  "name": "Amethyst AI Mobile",
-  "short_name": "Amethyst",
-  "description": "Mobile app shell for Amethyst AI.",
+  "name": "Seal AI Mobile",
+  "short_name": "Seal",
+  "description": "Mobile app shell for Seal AI.",
   "start_url": "/mobile",
   "scope": "/",
   "display": "standalone",
@@ -10,7 +10,7 @@
   "theme_color": "#0b0b12",
   "icons": [
     {
-      "src": "/amethyst-icon.svg?v=20260626-pixel",
+      "src": "/seal-icon.svg?v=20260626-pixel",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any maskable"

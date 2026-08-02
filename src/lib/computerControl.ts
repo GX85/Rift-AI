@@ -135,11 +135,11 @@ export function detectComputerIntent(text: string): ComputerIntent | null {
 
 export async function runComputerIntent(intent: ComputerIntent) {
   if (!isComputerControlAvailable()) {
-    return 'ПК-плагин доступен только в desktop-версии Amethyst. В браузере сайт не может управлять компьютером.';
+    return 'ПК-плагин доступен только в desktop-версии Seal. В браузере сайт не может управлять компьютером.';
   }
 
   if (intent.needsConfirm) {
-    const ok = window.confirm(`Amethyst хочет выполнить действие: ${intent.description}. Разрешить?`);
+    const ok = window.confirm(`Seal хочет выполнить действие: ${intent.description}. Разрешить?`);
     if (!ok) return 'Действие отменено.';
   }
 

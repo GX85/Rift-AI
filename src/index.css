@@ -1,5 +1,5 @@
 :root {
-  /* Тёмная тема Amethyst AI — космический фон + фиолетово-синий акцент */
+  /* Тёмная тема Seal AI — космический фон + фиолетово-синий акцент */
   --bg: #0b0b12;
   --bg-2: #111120;
   --card: rgba(16, 16, 26, 0.55);
@@ -22,7 +22,7 @@
   text-rendering: optimizeLegibility;
 }
 
-/* Cross-platform Amethyst refresh */
+/* Cross-platform Seal refresh */
 .hero2,
 .platform-page,
 .reviews-page,
@@ -656,9 +656,9 @@ body {
 
 ::selection { background: rgba(79, 107, 237, 0.35); }
 
-/* 3D Amethyst scene on the background + dark overlay for readable text */
+/* 3D Seal scene on the background + dark overlay for readable text */
 .fractal-bg,
-.amethyst-bg {
+.seal-bg {
   position: fixed;
   inset: 0;
   width: 100%;
@@ -668,7 +668,7 @@ body {
   pointer-events: none;
 }
 .fractal-bg canvas,
-.amethyst-bg canvas {
+.seal-bg canvas {
   width: 100%;
   height: 100%;
   display: block;
@@ -2053,7 +2053,7 @@ input:hover:not(:focus), textarea:hover:not(:focus) { border-color: var(--line-s
 .d3 .cf { top: 0; clip-path: polygon(50% 0%, 100% 100%, 0% 100%); transform-origin: 50% 0%; }
 .d3 .pf { bottom: 0; clip-path: polygon(50% 100%, 0% 0%, 100% 0%); transform-origin: 50% 100%; }
 /* Цвета камней (одна база, грани светятся по-разному) */
-.gem-amethyst { --c: #8b5cf6; }
+.gem-seal { --c: #8b5cf6; }
 .gem-grafen   { --c: #94a3b8; }
 .gem-crystal  { --c: #38bdf8; }
 .gem-titanium { --c: #3b82f6; }
@@ -2972,7 +2972,7 @@ input:hover:not(:focus), textarea:hover:not(:focus) { border-color: var(--line-s
   }
 
   .fractal-bg,
-  .amethyst-bg {
+  .seal-bg {
     transform: translateZ(0);
   }
 
@@ -4286,7 +4286,7 @@ input:hover:not(:focus), textarea:hover:not(:focus) { border-color: var(--line-s
   }
 }
 
-/* Amethyst polish: one visual language, pixel crystal, less noisy workspace. */
+/* Seal polish: one visual language, pixel crystal, less noisy workspace. */
 .side-logo {
   display: flex !important;
   align-items: center;
@@ -4408,7 +4408,7 @@ input:hover:not(:focus), textarea:hover:not(:focus) { border-color: var(--line-s
   }
 }
 
-/* Amethyst mode: phone-first fixes and product focus. */
+/* Seal mode: phone-first fixes and product focus. */
 @media (max-width: 820px) {
   html,
   body,
@@ -5009,7 +5009,7 @@ input:hover:not(:focus), textarea:hover:not(:focus) { border-color: var(--line-s
   }
 
   .fractal-bg,
-  .amethyst-bg {
+  .seal-bg {
     display: none !important;
   }
 
@@ -5357,7 +5357,7 @@ input:hover:not(:focus), textarea:hover:not(:focus) { border-color: var(--line-s
   }
 }
 
-/* Amethyst workspace: clean rewrite layer */
+/* Seal workspace: clean rewrite layer */
 .acode {
   height: 100dvh;
   display: grid;
@@ -6426,7 +6426,7 @@ input:hover:not(:focus), textarea:hover:not(:focus) { border-color: var(--line-s
 }
 
 /* Smooth graphics pass */
-@keyframes amethyst-aurora {
+@keyframes seal-aurora {
   0% {
     transform: translate3d(-4%, -3%, 0) rotate(0deg) scale(1);
   }
@@ -6438,7 +6438,7 @@ input:hover:not(:focus), textarea:hover:not(:focus) { border-color: var(--line-s
   }
 }
 
-@keyframes amethyst-sheen {
+@keyframes seal-sheen {
   0% {
     transform: translateX(-140%) rotate(18deg);
     opacity: 0;
@@ -6479,7 +6479,7 @@ input:hover:not(:focus), textarea:hover:not(:focus) { border-color: var(--line-s
     conic-gradient(from 180deg at 50% 50%, rgba(168, 85, 247, 0.08), rgba(34, 211, 238, 0.06), rgba(255, 255, 255, 0.03), rgba(168, 85, 247, 0.08));
   filter: blur(42px) saturate(1.12);
   opacity: 0.9 !important;
-  animation: amethyst-aurora 16s ease-in-out infinite alternate;
+  animation: seal-aurora 16s ease-in-out infinite alternate;
 }
 
 .hero-nav,
@@ -6527,7 +6527,7 @@ input:hover:not(:focus), textarea:hover:not(:focus) { border-color: var(--line-s
   pointer-events: none !important;
   background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.14), transparent) !important;
   filter: blur(10px);
-  animation: amethyst-sheen 7s ease-in-out infinite;
+  animation: seal-sheen 7s ease-in-out infinite;
 }
 
 .feature-card,
@@ -6600,7 +6600,7 @@ input:hover:not(:focus), textarea:hover:not(:focus) { border-color: var(--line-s
     linear-gradient(115deg, transparent, rgba(255, 255, 255, 0.06), transparent);
   filter: blur(36px);
   opacity: 0.9;
-  animation: amethyst-aurora 18s ease-in-out infinite alternate;
+  animation: seal-aurora 18s ease-in-out infinite alternate;
 }
 
 .acode-top,
@@ -7217,9 +7217,9 @@ body,
   .mobile-app-mode,
   .mobile-app-mode .acode,
   .acode-main {
-    height: var(--amethyst-app-height, 100dvh) !important;
-    min-height: var(--amethyst-app-height, 100dvh) !important;
-    max-height: var(--amethyst-app-height, 100dvh) !important;
+    height: var(--seal-app-height, 100dvh) !important;
+    min-height: var(--seal-app-height, 100dvh) !important;
+    max-height: var(--seal-app-height, 100dvh) !important;
   }
 
   .acode-main {
@@ -7594,7 +7594,7 @@ body,
   }
 }
 
-@keyframes amethyst-float-up {
+@keyframes seal-float-up {
   from {
     opacity: 0;
     transform: translateY(14px) scale(0.985);
@@ -7605,7 +7605,7 @@ body,
   }
 }
 
-@keyframes amethyst-crystal-spin {
+@keyframes seal-crystal-spin {
   0% {
     transform: rotateX(-18deg) rotateY(0deg) rotateZ(0deg);
   }
@@ -7617,7 +7617,7 @@ body,
   }
 }
 
-@keyframes amethyst-soft-pulse {
+@keyframes seal-soft-pulse {
   0%,
   100% {
     box-shadow:
@@ -7637,7 +7637,7 @@ body,
 .mobile-qr-card,
 .reviews-hero,
 .features {
-  animation: amethyst-float-up 0.58s ease-out both;
+  animation: seal-float-up 0.58s ease-out both;
 }
 
 .features {
@@ -7645,14 +7645,14 @@ body,
 }
 
 .fractal-cube {
-  animation: amethyst-crystal-spin 16s linear infinite !important;
+  animation: seal-crystal-spin 16s linear infinite !important;
 }
 
 .hero-fractal-stage,
 .platform-gem,
 .mobile-app-icon,
 .acode-empty > .amlogo {
-  animation: amethyst-soft-pulse 4.8s ease-in-out infinite;
+  animation: seal-soft-pulse 4.8s ease-in-out infinite;
 }
 
 .feature-card,
@@ -7702,7 +7702,7 @@ body,
 }
 
 .acode-main[data-busy="true"] .acode-send.stop {
-  animation: amethyst-soft-pulse 1.6s ease-in-out infinite;
+  animation: seal-soft-pulse 1.6s ease-in-out infinite;
 }
 
 @media (max-width: 720px) {
@@ -10353,7 +10353,7 @@ body {
   border-radius: 14px !important;
 }
 
-/* Final reference lock: exact clean pixel amethyst, no fake boxes */
+/* Final reference lock: exact clean pixel seal, no fake boxes */
 .hero-logo::before,
 .hero-logo::after,
 .amlogo::before,
@@ -12673,7 +12673,7 @@ body {
 
 @media (max-width: 820px) {
   .acode {
-    height: var(--amethyst-app-height, 100dvh) !important;
+    height: var(--seal-app-height, 100dvh) !important;
   }
 
   .acode-side {
@@ -14049,7 +14049,7 @@ body * {
   }
 }
 
-/* Amethyst cave art direction: make the whole product feel like the crystal reference */
+/* Seal cave art direction: make the whole product feel like the crystal reference */
 :root {
   --cave-bg: #050610;
   --cave-panel: rgba(10, 13, 31, .78);
@@ -14076,7 +14076,7 @@ body,
     linear-gradient(180deg, rgba(5, 6, 16, .22), rgba(5, 6, 16, .88)),
     radial-gradient(780px 520px at 18% 10%, rgba(255, 79, 232, .20), transparent 70%),
     radial-gradient(760px 520px at 80% 16%, rgba(78, 231, 255, .20), transparent 72%),
-    url('/amethyst-crystal-cave.png') !important;
+    url('/seal-crystal-cave.png') !important;
   background-size: cover, auto, auto, cover !important;
   background-position: center, center, center, center !important;
   background-attachment: fixed !important;
@@ -14863,7 +14863,7 @@ code {
   }
 }
 
-/* Demoday polish: live artifact preview + deeper amethyst presentation */
+/* Demoday polish: live artifact preview + deeper seal presentation */
 .acode-main {
   background:
     radial-gradient(760px 520px at 72% 8%, rgba(78,231,255,.1), transparent 70%),
@@ -15059,7 +15059,7 @@ code {
   }
 }
 
-/* Demoday hard cleanup: remove circled noise, add real amethyst shard language */
+/* Demoday hard cleanup: remove circled noise, add real seal shard language */
 .acode-status,
 .acode-top > .acode-icon:not(.mobile-only),
 .acode-mobile-actions,
@@ -15512,7 +15512,7 @@ code {
   }
 }
 
-/* Visible amethyst ore field: stones are part of the cave, not UI stickers */
+/* Visible seal ore field: stones are part of the cave, not UI stickers */
 .acode-crystal-field {
   position: fixed !important;
   inset: 0 !important;
@@ -15633,7 +15633,7 @@ code {
   }
 }
 
-/* Presentation rescue pass: remove circled chrome and make the app feel carved from amethyst */
+/* Presentation rescue pass: remove circled chrome and make the app feel carved from seal */
 .acode-status,
 .acode-mobile-actions,
 .acode-top > .acode-icon:not(.mobile-only),
@@ -15849,7 +15849,7 @@ code {
   }
 }
 
-/* Amethyst cave finish: heavier stones, jagged controls, no detached plastic UI */
+/* Seal cave finish: heavier stones, jagged controls, no detached plastic UI */
 .acode-crystal-field {
   z-index: 0 !important;
 }
@@ -16055,7 +16055,7 @@ code {
 }
 
 /* Premium cave rebuild: real background asset, no cheap square badges */
-@keyframes amethystCaveDrift {
+@keyframes sealCaveDrift {
   0%, 100% {
     transform: scale(1.02) translate3d(0, 0, 0);
     filter: saturate(1.08) brightness(.9);
@@ -16066,7 +16066,7 @@ code {
   }
 }
 
-@keyframes amethystGlowPulse {
+@keyframes sealGlowPulse {
   0%, 100% { opacity: .42; transform: translate3d(0, 0, 0); }
   50% { opacity: .68; transform: translate3d(18px, -12px, 0); }
 }
@@ -16082,7 +16082,7 @@ code {
   background-color: #040511 !important;
   background-image:
     linear-gradient(180deg, rgba(4, 5, 17, .12), rgba(4, 5, 17, .78)),
-    url('/amethyst-cave-premium.png') !important;
+    url('/seal-cave-premium.png') !important;
   background-size: cover, cover !important;
   background-position: center, center !important;
   background-attachment: fixed !important;
@@ -16101,9 +16101,9 @@ code {
   pointer-events: none !important;
   background:
     linear-gradient(180deg, rgba(4,5,17,.04), rgba(4,5,17,.7)),
-    url('/amethyst-cave-premium.png') center / cover no-repeat !important;
+    url('/seal-cave-premium.png') center / cover no-repeat !important;
   opacity: .78 !important;
-  animation: amethystCaveDrift 18s ease-in-out infinite !important;
+  animation: sealCaveDrift 18s ease-in-out infinite !important;
   will-change: transform, filter !important;
 }
 
@@ -16122,7 +16122,7 @@ code {
     radial-gradient(520px 360px at 16% 18%, rgba(255, 79, 232, .22), transparent 72%),
     radial-gradient(620px 420px at 87% 18%, rgba(78, 231, 255, .18), transparent 74%),
     radial-gradient(520px 420px at 54% 88%, rgba(121, 92, 255, .14), transparent 72%) !important;
-  animation: amethystGlowPulse 9s ease-in-out infinite !important;
+  animation: sealGlowPulse 9s ease-in-out infinite !important;
 }
 
 .hero2 > *,
@@ -16397,7 +16397,7 @@ body,
 .acode {
   background-image:
     radial-gradient(900px 640px at 50% 32%, rgba(3, 5, 17, .26), rgba(3, 5, 17, .72) 78%),
-    url('/amethyst-cave-premium.png') !important;
+    url('/seal-cave-premium.png') !important;
   background-size: cover, cover !important;
   background-position: center center !important;
 }
@@ -16411,7 +16411,7 @@ body,
   opacity: .94 !important;
   background:
     radial-gradient(760px 560px at 50% 34%, rgba(2, 4, 16, .1), rgba(2, 4, 16, .66) 84%),
-    url('/amethyst-cave-premium.png') center / cover no-repeat !important;
+    url('/seal-cave-premium.png') center / cover no-repeat !important;
 }
 
 .hero2::after,
@@ -16493,7 +16493,7 @@ body,
 .acode {
   background-image:
     radial-gradient(980px 720px at 50% 30%, rgba(2, 4, 15, .18), rgba(2, 4, 15, .7) 82%),
-    url('/amethyst-cave-premium-4k.png') !important;
+    url('/seal-cave-premium-4k.png') !important;
   background-size: cover, cover !important;
   background-position: center center !important;
 }
@@ -16506,9 +16506,9 @@ body,
 .acode::before {
   background:
     radial-gradient(980px 720px at 50% 30%, rgba(2,4,15,.05), rgba(2,4,15,.56) 86%),
-    url('/amethyst-cave-premium-4k.png') center / cover no-repeat !important;
+    url('/seal-cave-premium-4k.png') center / cover no-repeat !important;
   opacity: 1 !important;
-  animation: amethystCaveDrift 14s ease-in-out infinite !important;
+  animation: sealCaveDrift 14s ease-in-out infinite !important;
 }
 
 .hero2::after,
@@ -16622,7 +16622,7 @@ body,
   }
 }
 
-/* Clean Amethyst UI v2: new classes so old square feature-card styles cannot leak */
+/* Clean Seal UI v2: new classes so old square feature-card styles cannot leak */
 .crystal-perk-grid {
   width: min(1120px, calc(100% - 32px)) !important;
   margin: 34px auto 0 !important;
@@ -16746,7 +16746,7 @@ body,
   }
 }
 
-/* Elite monochrome redesign: Amethyst remains only as name + logo. */
+/* Elite monochrome redesign: Seal remains only as name + logo. */
 :root {
   --pointer-x: 50%;
   --pointer-y: 34%;
@@ -17222,8 +17222,8 @@ body {
 }
 
 .acode {
-  min-height: var(--amethyst-app-height, 100vh) !important;
-  height: var(--amethyst-app-height, 100vh) !important;
+  min-height: var(--seal-app-height, 100vh) !important;
+  height: var(--seal-app-height, 100vh) !important;
   display: grid !important;
   grid-template-columns: minmax(280px, 380px) minmax(0, 1fr) !important;
   overflow: hidden !important;
@@ -17755,7 +17755,7 @@ a:active,
   }
 }
 
-/* Simple black checker finish: no amethyst-style buttons, just dark premium controls. */
+/* Simple black checker finish: no seal-style buttons, just dark premium controls. */
 :root {
   --mono-bg: #030304;
   --mono-bg-2: #08080a;
@@ -17950,7 +17950,7 @@ a:active,
     center !important;
 }
 
-/* Hard monochrome pass: no purple/cyan controls, no amethyst marks inside buttons. */
+/* Hard monochrome pass: no purple/cyan controls, no seal marks inside buttons. */
 :root {
   --accent: #f4f4f5 !important;
   --accent-2: #ffffff !important;
@@ -18181,7 +18181,7 @@ button svg,
   box-shadow: none !important;
 }
 
-/* Final black-button lock: smooth, dark, no purple, no pink, no amethyst styling. */
+/* Final black-button lock: smooth, dark, no purple, no pink, no seal styling. */
 :root {
   --accent: #f5f5f5 !important;
   --accent-2: #d4d4d8 !important;
@@ -18456,7 +18456,7 @@ html body .progress i {
   background-image: none !important;
 }
 
-/* Nuclear monochrome cleanup: final layer wins over every older purple/amethyst pass. */
+/* Nuclear monochrome cleanup: final layer wins over every older purple/seal pass. */
 :root {
   --pointer-x: 50%;
   --pointer-y: 50%;
@@ -18499,8 +18499,8 @@ html body .bg-overlay {
   animation: quietGridDrift 22s linear infinite !important;
 }
 
-html body .amethyst-bg,
-html body .amethyst-bg canvas,
+html body .seal-bg,
+html body .seal-bg canvas,
 html body .hero-bg,
 html body .hero-vignette,
 html body .hero-grid,
@@ -18949,7 +18949,7 @@ html body .crystal-perk-tile:nth-child(4) { animation-delay: .15s !important; }
   }
 }
 
-/* 2026-06-25 hotfix: keep only the pixel logo; remove every decorative amethyst shard/purple field. */
+/* 2026-06-25 hotfix: keep only the pixel logo; remove every decorative seal shard/purple field. */
 html body .brand-pixel-logo {
   display: inline-block !important;
   width: 42px !important;
@@ -19045,9 +19045,9 @@ html body .mobile-qr-page {
 }
 
 html body .acode {
-  height: var(--amethyst-app-height, 100dvh) !important;
-  min-height: var(--amethyst-app-height, 100dvh) !important;
-  max-height: var(--amethyst-app-height, 100dvh) !important;
+  height: var(--seal-app-height, 100dvh) !important;
+  min-height: var(--seal-app-height, 100dvh) !important;
+  max-height: var(--seal-app-height, 100dvh) !important;
   overflow: hidden !important;
   grid-template-columns: minmax(300px, 372px) minmax(0, 1fr) !important;
 }
@@ -19268,7 +19268,7 @@ html body .mono-card-index {
   }
 }
 
-/* 2026-06-25 product refresh: dark grid UI, readable chat-first layout, no decorative amethyst chrome. */
+/* 2026-06-25 product refresh: dark grid UI, readable chat-first layout, no decorative seal chrome. */
 @keyframes mono-grid-drift {
   0% { background-position: 0 0, 0 0, 0 0, center; }
   100% { background-position: 0 0, 42px 42px, -42px 42px, center; }
@@ -19765,7 +19765,7 @@ html body .acode-artifact-live iframe {
   color-scheme: dark !important;
 }
 
-/* Amethyst mobile v2: phone layout must behave like an app, not a squeezed desktop. */
+/* Seal mobile v2: phone layout must behave like an app, not a squeezed desktop. */
 @media (max-width: 820px), (pointer: coarse) {
   html,
   body,
@@ -19782,8 +19782,8 @@ html body .acode-artifact-live iframe {
     width: 100% !important;
     max-width: 100vw !important;
     min-width: 0 !important;
-    height: var(--amethyst-app-height, 100dvh) !important;
-    min-height: var(--amethyst-app-height, 100dvh) !important;
+    height: var(--seal-app-height, 100dvh) !important;
+    min-height: var(--seal-app-height, 100dvh) !important;
     display: grid !important;
     grid-template-columns: minmax(0, 1fr) !important;
     overflow: hidden !important;
@@ -19801,7 +19801,7 @@ html body .acode-artifact-live iframe {
     max-width: 100vw !important;
     min-width: 0 !important;
     min-height: 0 !important;
-    height: var(--amethyst-app-height, 100dvh) !important;
+    height: var(--seal-app-height, 100dvh) !important;
     display: grid !important;
     grid-template-rows: auto auto minmax(0, 1fr) auto !important;
     overflow: hidden !important;
@@ -19824,7 +19824,7 @@ html body .acode-artifact-live iframe {
     inset: 0 auto 0 0 !important;
     width: min(86vw, 340px) !important;
     max-width: calc(100vw - 28px) !important;
-    height: var(--amethyst-app-height, 100dvh) !important;
+    height: var(--seal-app-height, 100dvh) !important;
     min-height: 0 !important;
     padding:
       max(14px, env(safe-area-inset-top))
@@ -20158,7 +20158,7 @@ html body .acode-artifact-live iframe {
   html body .mobile-qr-page {
     width: 100% !important;
     max-width: 100vw !important;
-    min-height: var(--amethyst-app-height, 100dvh) !important;
+    min-height: var(--seal-app-height, 100dvh) !important;
     padding:
       max(14px, env(safe-area-inset-top))
       max(12px, env(safe-area-inset-right))
@@ -20220,7 +20220,7 @@ html body .acode-artifact-live iframe {
   }
 }
 
-/* Emergency demo rescue: monochrome grid app chrome, no amethyst/purple UI. */
+/* Emergency demo rescue: monochrome grid app chrome, no seal/purple UI. */
 html body .acode {
   --mono-bg: #050505;
   --mono-panel: #101011;
@@ -20380,7 +20380,7 @@ html body .acode input {
     opacity .22s ease !important;
 }
 
-/* Keep the brand mark as the actual pixel amethyst while the rest of the UI stays monochrome. */
+/* Keep the brand mark as the actual pixel seal while the rest of the UI stays monochrome. */
 html body .brand-pixel-logo,
 html body .acode-logo .brand-pixel-logo,
 html body .acode-model .brand-pixel-logo,
@@ -21022,5 +21022,76 @@ html body .acode-main[data-empty="true"] .acode-starters button:hover {
     min-height: 52px !important;
     font-size: 16px !important;
     padding: 15px 16px !important;
+  }
+}
+
+/* Seal Vibe Control Panel */
+.vibe-control-panel {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: rgba(255, 255, 255, 0.04) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  border-radius: 999px !important;
+  padding: 4px 12px !important;
+  margin-left: auto !important;
+}
+
+.vibe-btn {
+  background: transparent !important;
+  border: none !important;
+  color: #a1a1aa !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  cursor: pointer !important;
+  padding: 4px 10px !important;
+  border-radius: 999px !important;
+  transition: all 0.2s ease !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+}
+
+.vibe-btn:hover {
+  color: #fff !important;
+  background: rgba(255, 255, 255, 0.06) !important;
+}
+
+.vibe-btn.active {
+  color: #111 !important;
+  background: #f4f4f5 !important;
+  font-weight: 700 !important;
+}
+
+.vibe-volume-slider {
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  font-size: 12px !important;
+}
+
+.vibe-volume-slider input[type="range"] {
+  width: 60px !important;
+  height: 3px !important;
+  -webkit-appearance: none !important;
+  appearance: none !important;
+  background: rgba(255, 255, 255, 0.2) !important;
+  border-radius: 999px !important;
+  outline: none !important;
+}
+
+.vibe-volume-slider input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none !important;
+  appearance: none !important;
+  width: 10px !important;
+  height: 10px !important;
+  border-radius: 50% !important;
+  background: #fff !important;
+  cursor: pointer !important;
+}
+
+@media (max-width: 768px) {
+  .vibe-control-panel {
+    display: none !important;
   }
 }

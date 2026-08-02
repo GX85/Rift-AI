@@ -1,4 +1,4 @@
-// Главный процесс Electron — десктоп-оболочка Amethyst.
+// Главный процесс Electron — десктоп-оболочка Seal.
 // Computer Control Plugin: безопасные действия с ПК без произвольного shell.
 const { app, BrowserWindow, ipcMain, shell } = require('electron');
 const path = require('path');
@@ -68,7 +68,7 @@ function resolveSafePath(inputPath) {
   const normalized = resolved.toLowerCase();
   const allowed = allowedRoots.some((root) => normalized === root || normalized.startsWith(root + path.sep));
   if (!allowed) {
-    throw new Error('Доступ разрешен только внутри папки пользователя или проекта Amethyst.');
+    throw new Error('Доступ разрешен только внутри папки пользователя или проекта Seal.');
   }
   return resolved;
 }

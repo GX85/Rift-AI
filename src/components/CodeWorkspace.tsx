@@ -45,20 +45,20 @@ function writeMessageUsage(usage: MessageUsage) {
 }
 
 const STARTERS = [
-  'Создай адаптивный лендинг одним HTML-файлом',
-  'Проведи code review этого React-компонента',
-  'Исправь ошибку TypeScript и объясни причину',
-  'Собери web-app прототип с мок-данными',
-  'Создай браузерную игру с управлением на телефоне',
-  'Собери чатбота: prompt, UI и логику диалога',
+  'Создай уютный адаптивный лендинг одним HTML-файлом',
+  'Проведи расслабленное ревью этого React-компонента',
+  'Исправь баг в TypeScript коде в стиле вайбкодинга 🦭',
+  'Собери красивый web-app прототип с мок-данными',
+  'Создай браузерную игру-аркаду с крутым визуалом',
+  'Напиши чистый HTML-лендинг для lo-fi радио',
 ];
 
 const MOBILE_ACTIONS = [
-  { label: 'Сайт', prompt: 'Создай современный адаптивный сайт одним HTML-файлом. Тема: ' },
-  { label: 'Игра', prompt: 'Создай браузерную игру одним HTML-файлом: canvas, счет, рестарт, уровни, управление с клавиатуры и touch-кнопки. Идея: ' },
-  { label: 'Баг', prompt: 'Помоги исправить баг. Вот ошибка и код:\n\n' },
-  { label: 'Бот', prompt: 'Создай чатбота для бизнеса/сайта: system prompt, сценарии диалога, fallback-ответы, UI-прототип и код. Задача: ' },
-  { label: 'React', prompt: 'Создай React + TypeScript компонент без any, с loading/empty/error состояниями. Задача: ' },
+  { label: 'Сайт', prompt: 'Создай красивый адаптивный сайт одним HTML-файлом в стиле уютного вайбкодинга. Тема: ' },
+  { label: 'Игра', prompt: 'Создай браузерную игру одним HTML-файлом с сочным визуалом на canvas, счетом, рестартом, уровнями, клавиатурой и touch-кнопками. Идея: ' },
+  { label: 'Баг', prompt: 'Помоги исправить баг в расслабленном стиле. Вот ошибка и код:\n\n' },
+  { label: 'Бот', prompt: 'Создай чатбота для бизнеса/сайта с system prompt, сценарием диалога, UI-прототипом и чистым JS-кодом. Задача: ' },
+  { label: 'React', prompt: 'Создай чистый React + TypeScript компонент без any, с красивыми стилями, loading/empty/error состояниями. Задача: ' },
 ];
 
 const MOBILE_CAPABILITIES = [
@@ -71,26 +71,26 @@ const MOBILE_CAPABILITIES = [
 const STUDIO_CARDS = [
   {
     icon: 'globe',
-    title: 'Сайт за минуту',
-    text: 'Лендинг с hero, секциями, CTA, адаптивом и готовым HTML-файлом.',
+    title: 'Уютный сайт 🦭',
+    text: 'Лендинг с hero, секциями, CTA, lo-fi стилем и готовым HTML-файлом.',
     prompt: MOBILE_ACTIONS[0].prompt,
   },
   {
     icon: 'models',
-    title: 'MVP приложения',
-    text: 'Интерфейс, mock data, формы, пустые состояния и localStorage.',
-    prompt: 'Собери web-app MVP одним HTML-файлом: dashboard, mock data, формы, фильтры, empty/error states, localStorage. Идея: ',
+    title: 'Прототип MVP',
+    text: 'Интерфейс, mock data, формы, localStorage и аккуратный дизайн.',
+    prompt: 'Собери красивый web-app MVP одним HTML-файлом: dashboard, mock data, формы, фильтры, empty/error states, localStorage. Идея: ',
   },
   {
     icon: 'game',
-    title: 'Игровой прототип',
-    text: 'Playable HTML-игра с touch-кнопками, счетом, рестартом и уровнями.',
+    title: 'Вайбовая игра',
+    text: 'Playable HTML-игра с красивыми частицами, звуками, счетом и рестартом.',
     prompt: MOBILE_ACTIONS[1].prompt,
   },
   {
     icon: 'bug',
-    title: 'Фикс и ревью',
-    text: 'Разбор ошибки, точный фикс, объяснение причины и как проверить.',
+    title: 'Дзен-фикс багов',
+    text: 'Разбор ошибки без лишней суеты, точный фикс и ревью кода.',
     prompt: MOBILE_ACTIONS[2].prompt,
   },
 ];
@@ -98,9 +98,9 @@ const STUDIO_CARDS = [
 const OUTPUTS = ['HTML-сайт', 'React/TS код', 'Исправление багов', 'Бизнес-бриф', 'Игровой прототип'];
 
 const HERO_METRICS = [
-  { value: 'HTML', label: 'сайты одним файлом' },
-  { value: 'TS', label: 'типизированный код' },
-  { value: 'MVP', label: 'логика приложения' },
+  { value: 'LO-FI', label: 'beats на фоне' },
+  { value: 'HTML', label: 'сайты и игры' },
+  { value: 'ZEN', label: 'поток вайбкодинга' },
 ];
 
 const PIPELINE_STEPS = ['Задача', 'Интерфейс', 'Логика', 'Экспорт'];
@@ -147,7 +147,7 @@ function buildTaskBrief(text: string) {
   if (!isArtifactRequest(text)) {
     return `${text}
 
---- Amethyst answer mode ---
+--- Seal answer mode ---
 - Ответь как обычный умный ассистент, без генерации кода и HTML, если пользователь прямо не попросил создать сайт, игру, приложение, компонент или код.
 - Если вопрос про погоду, новости, курс валют или другие live-данные, честно скажи, что у тебя нет прямого live-доступа, и попроси город/источник либо дай общий полезный ответ.
 - Не вставляй code block, HTML, JSON, CSS или JS без явной просьбы о коде.
@@ -199,28 +199,28 @@ function buildTaskBrief(text: string) {
     );
   }
 
-  return `${text}\n\n--- Amethyst quality brief ---\n${[...rules, ...artifactRules].map((rule) => `- ${rule}`).join('\n')}`;
+  return `${text}\n\n--- Seal quality brief ---\n${[...rules, ...artifactRules].map((rule) => `- ${rule}`).join('\n')}`;
 }
 
 function localConversationAnswer(text: string) {
   const normalized = text.trim().toLowerCase();
   if (/^(привет|здравствуй|здравствуйте|хай|hello|hi)[!.?\s]*$/.test(normalized)) {
-    return 'Привет. Я Amethyst: могу нормально поговорить, объяснить тему, помочь с презентацией, написать код, собрать сайт, игру или web-приложение. Что делаем?';
+    return 'Привет! 🦭 Я Seal: твой ИИ-ассистент для уютного вайбкодинга под lo-fi музыку. Могу помочь написать код, найти ошибки, собрать красивый сайт или поболтать о твоем проекте. Каковы наши планы на сегодня?';
   }
   if (/^(что ты умеешь|что умеешь|помощь|help)[?.!\s]*$/.test(normalized)) {
-    return 'Я умею: общаться на разные темы, объяснять код, искать ошибки, писать React/TypeScript, собирать HTML-сайты, простые игры и MVP-приложения с живым превью и скачиванием результата.';
+    return 'Я — Seal, мастер вайбкодинга! 🦭 Умею: генерировать адаптивные сайты, собирать прототипы приложений, создавать HTML-игры на canvas, исправлять любые ошибки, делать код-ревью и поддерживать уютную беседу.';
   }
   if (/^(как дела|как ты|ты тут|давай поговорим|можешь поговорить)[?.!\s]*$/.test(normalized)) {
-    return 'Я тут. Могу просто поговорить без кода, помочь сформулировать идею, подготовить презентацию или перейти в режим разработки, когда ты прямо попросишь создать сайт, игру или приложение.';
+    return 'Качаюсь на волнах lo-fi чилла и готов творить! 🦭 Давай поболтаем о твоих идеях, учебе, планах или сразу перейдем к сборке чего-то крутого.';
   }
-  if (/^(кто ты|что такое amethyst|что такое аметист)[?.!\s]*$/.test(normalized)) {
-    return 'Я Amethyst: ИИ-ассистент для идей, объяснений, кода, сайтов, игр и MVP. Если вопрос обычный, отвечаю обычным текстом. Если ты просишь создать продукт, собираю рабочий результат.';
+  if (/^(кто ты|что такое amethyst|что такое аметист|кто такой seal|что такое seal)[?.!\s]*$/.test(normalized)) {
+    return 'Я Seal 🦭: твой верный ИИ-напарник для вайбкодинга. Моя цель — помочь тебе войти в состояние потока и легко создавать классные цифровые продукты.';
   }
   if (/(почему|зачем|снова|опять).*(код|html)|всучиваешь|пишешь код|не просил код/.test(normalized)) {
-    return 'Да, это было неправильное поведение. Теперь я отвечаю без кода на обычные вопросы и включаю генерацию только по явной просьбе: создать сайт, игру, приложение, компонент, исправить код или провести ревью.';
+    return 'Да, прости за это, давай без лишнего кода! 🦭 Будем просто общаться текстом, пока ты сам явно не попросишь меня сделать сайт, игру или код.';
   }
   if (/(какая|какой|погода|weather|температура)/.test(normalized)) {
-    return 'Я могу обсудить погоду, но у меня нет прямого live-доступа к прогнозу в этом чате. Напиши город, и я подскажу, как лучше одеться по типичному сценарию, либо проверь точный прогноз в погодном сервисе. Код писать для этого не нужно.';
+    return 'Погоду за окном подсказать не смогу (нет live-доступа к спутникам 🦭), но в нашем чате всегда самый теплый и комфортный климат для творчества!';
   }
   return '';
 }
@@ -232,7 +232,7 @@ function cleanPlainConversationResponse(request: string, response: string) {
   if (!hasCodeBlock && !hasRawHtml) return response;
 
   if (/(погода|weather|температура)/i.test(request)) {
-    return 'Я не буду писать код вместо ответа. По погоде у меня нет live-доступа к прогнозу: напиши город, и я дам общий совет, либо открой погодный сервис для точных градусов и осадков.';
+    return 'Я не пишу код на вопросы о погоде. Лучше проверь прогноз в любимом приложении, а я пока заварю чай и подожду твоих задач по коду! 🦭';
   }
 
   return 'Понял вопрос. Отвечаю без кода: я могу помочь с объяснением, идеей, планом, презентацией или обычным разговором. Если нужен именно код, сайт, игра или приложение — напиши это прямо, и я соберу готовый результат.';
@@ -393,7 +393,7 @@ function openHtmlArtifact(text: string) {
   const blob = new Blob([text], { type: 'text/html;charset=utf-8' });
   const url = URL.createObjectURL(blob);
   const popup = window.open(url, '_blank', 'noopener,noreferrer');
-  if (!popup) downloadText('amethyst-result.html', text);
+  if (!popup) downloadText('seal-result.html', text);
   window.setTimeout(() => URL.revokeObjectURL(url), 30000);
 }
 
@@ -403,7 +403,7 @@ function htmlFilename(content: string) {
     .replace(/[^a-z0-9а-яё]+/gi, '-')
     .replace(/^-|-$/g, '')
     .slice(0, 38);
-  return `${slug || 'amethyst-result'}.html`;
+  return `${slug || 'seal-result'}.html`;
 }
 
 type ArtifactKind = 'site' | 'game' | 'bot' | 'app';
@@ -454,7 +454,7 @@ function taskModeContract(mode: TaskMode, artifactKind: ArtifactKind | null) {
     ? `Artifact subtype: ${artifactKind}. Return one complete single-file HTML artifact in a fenced html block.`
     : 'Artifact subtype: none unless the user explicitly asks for code or a product.';
 
-  return `Current Amethyst mode: ${mode.toUpperCase()}.
+  return `Current Seal mode: ${mode.toUpperCase()}.
 ${artifactLine}
 
 Hard routing contract:
@@ -474,7 +474,7 @@ Artifact quality gate:
 }
 
 function buildPremiumProductHtml(kind: Exclude<ArtifactKind, 'game'>, title: string, request: string) {
-  const plainTitle = titleFrom(request).replace(/^создай\s+/i, '') || 'Amethyst product';
+  const plainTitle = titleFrom(request).replace(/^создай\s+/i, '') || 'Seal product';
   const pageTitle = title;
   const jsTitle = JSON.stringify(plainTitle);
   const modeCopy =
@@ -503,7 +503,7 @@ function buildPremiumProductHtml(kind: Exclude<ArtifactKind, 'game'>, title: str
           };
   const seed =
     kind === 'bot'
-      ? ['Привет! Чем поможет Amethyst?', 'Собери сайт', 'Объясни ошибку', 'Сделай план запуска']
+      ? ['Привет! Чем поможет Seal 🦭?', 'Собери сайт', 'Объясни ошибку', 'Сделай план запуска']
       : kind === 'app'
         ? ['Собрать первый экран', 'Проверить мобильную версию', 'Добавить экспорт результата']
         : ['Заявка: обсудить MVP', 'Подготовить оффер', 'Показать демо клиенту'];
@@ -532,7 +532,7 @@ function buildPremiumProductHtml(kind: Exclude<ArtifactKind, 'game'>, title: str
   <main class="shell">
     <div class="wrap">
       <nav class="nav">
-        <div class="brand"><span class="logo">AI</span><span>Amethyst</span></div>
+        <div class="brand"><span class="logo">AI</span><span>Seal</span></div>
         <div class="links"><a href="#demo">Демо</a><a href="#features">Функции</a><a href="#start">Старт</a></div>
         <button class="btn dark" onclick="document.querySelector('#start').scrollIntoView()">Открыть</button>
       </nav>
@@ -564,12 +564,12 @@ function buildPremiumProductHtml(kind: Exclude<ArtifactKind, 'game'>, title: str
         <h2 class="section-title">Что уже работает</h2>
         <div class="feature-grid"><div class="feature"><i>UI</i><h3>Интерфейс</h3><p>Сетка, карточки, CTA, формы и адаптив без горизонтального скролла.</p></div><div class="feature"><i>JS</i><h3>Логика</h3><p>Форма, удаление, состояния, вкладки, быстрые действия и сохранение.</p></div><div class="feature"><i>QA</i><h3>Проверка</h3><p>Не пустой body, видимый первый экран, рабочие кнопки и fallback.</p></div></div>
       </section>
-      <footer class="footer"><span>Amethyst demo artifact</span><span>Сделано одним HTML-файлом</span></footer>
+      <footer class="footer"><span>Seal demo artifact</span><span>Сделано одним HTML-файлом</span></footer>
     </div>
   </main>
   <script>
     const mode=${JSON.stringify(kind)}, title=${jsTitle};
-    const key='amethyst_artifact_'+mode+'_'+title.toLowerCase().replace(/\\W+/g,'_');
+    const key='seal_artifact_'+mode+'_'+title.toLowerCase().replace(/\\W+/g,'_');
     const seed=${JSON.stringify(seed)};
     let items=JSON.parse(localStorage.getItem(key)||JSON.stringify(seed.map((text,i)=>({text,done:i===0}))));
     const list=document.getElementById('list'), form=document.getElementById('form'), input=document.getElementById('input'), metric=document.getElementById('m1'), status=document.getElementById('status'), viewText=document.getElementById('viewText');
@@ -608,7 +608,7 @@ function buildDashboardArtifactHtml(title: string, request: string) {
 <body>
   <main class="app">
     <header class="top">
-      <div class="brand"><span class="mark">AI</span><span>Amethyst App Builder</span></div>
+      <div class="brand"><span class="mark">AI</span><span>Seal App Builder</span></div>
       <div class="actions"><button class="btn dark" id="seed">Заполнить демо</button><button class="btn" id="export">Экспорт JSON</button></div>
     </header>
     <section class="hero">
@@ -632,7 +632,7 @@ function buildDashboardArtifactHtml(title: string, request: string) {
   </main>
   <div class="toast" id="toast"></div>
   <script>
-    const brief=${brief};const stateKey='amethyst_ready_mvp_'+brief.toLowerCase().replace(/[^a-z0-9а-яё]+/gi,'_');
+    const brief=${brief};const stateKey='seal_ready_mvp_'+brief.toLowerCase().replace(/[^a-z0-9а-яё]+/gi,'_');
     const initial={tasks:[{text:'Собрать первый экран',done:true},{text:'Добавить форму заявки',done:false},{text:'Проверить мобильную версию',done:false}],clients:[{name:'Новая заявка с сайта',stage:'Новая'},{name:'Демо для клиента',stage:'В работе'}]};
     let state=JSON.parse(localStorage.getItem(stateKey)||JSON.stringify(initial));const $=(id)=>document.getElementById(id);const save=()=>localStorage.setItem(stateKey,JSON.stringify(state));
     function toast(text){$('toast').textContent=text;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),1300)}
@@ -648,7 +648,7 @@ function buildDashboardArtifactHtml(title: string, request: string) {
 }
 
 function buildGuaranteedHtmlArtifact(kind: ArtifactKind, request: string) {
-  const title = escapeHtml(titleFrom(request).replace(/^создай\s+/i, '') || 'Amethyst result');
+  const title = escapeHtml(titleFrom(request).replace(/^создай\s+/i, '') || 'Seal result');
   const isGame = kind === 'game';
   const isBot = kind === 'bot';
   const isApp = kind === 'app';
@@ -704,7 +704,7 @@ function buildGuaranteedHtmlArtifact(kind: ArtifactKind, request: string) {
 <body>
   <main class="shell">
     <div class="wrap">
-      <nav class="nav"><div class="brand">Amethyst</div><a class="btn" href="#start">Начать</a></nav>
+      <nav class="nav"><div class="brand">Seal</div><a class="btn" href="#start">Начать</a></nav>
       <section class="hero">
         <div>
           <div class="eyebrow">${isBot ? 'Конструктор чатбота' : isApp ? 'Прототип web-приложения' : 'Конструктор сайта'}</div>
@@ -713,7 +713,7 @@ function buildGuaranteedHtmlArtifact(kind: ArtifactKind, request: string) {
           <div class="grid"><div class="card">Адаптив</div><div class="card">Рабочая логика</div><div class="card">Без внешних CDN</div></div>
         </div>
         <div class="panel app" id="start">
-          <b>${isBot ? 'Бот Amethyst' : isApp ? 'Рабочая программа' : 'Заявка'}</b>
+          <b>${isBot ? 'Бот Seal' : isApp ? 'Рабочая программа' : 'Заявка'}</b>
           <div class="list" id="list"></div>
           <form class="row" id="form"><input id="input" placeholder="${isBot ? 'Напиши сообщение...' : 'Новая задача или заявка...'}" /><button class="btn">Добавить</button></form>
         </div>
@@ -721,7 +721,7 @@ function buildGuaranteedHtmlArtifact(kind: ArtifactKind, request: string) {
     </div>
   </main>
   <script>
-    const key='amethyst-demo-items';const list=document.getElementById('list');const form=document.getElementById('form');const input=document.getElementById('input');
+    const key='seal-demo-items';const list=document.getElementById('list');const form=document.getElementById('form');const input=document.getElementById('input');
     let items=JSON.parse(localStorage.getItem(key)||'["Первый рабочий элемент","Проверить мобильную версию"]');
     function render(){list.innerHTML=items.length?items.map((item,i)=>'<div class="item"><span>'+item+'</span><button onclick="del('+i+')">×</button></div>').join(''):'<p>Пока пусто. Добавь первый элемент.</p>';localStorage.setItem(key,JSON.stringify(items))}
     function del(i){items.splice(i,1);render()} window.del=del;
@@ -750,7 +750,7 @@ function ensureCreatedArtifact(request: string, response: string) {
 function buildRepairPrompt(kind: ArtifactKind, request: string, brokenResponse: string) {
   const kindName =
     kind === 'game' ? 'playable browser game' : kind === 'bot' ? 'chatbot prototype' : kind === 'app' ? 'web-app MVP' : 'website';
-  return `Ты выполняешь второй проход качества для Amethyst.
+  return `Ты выполняешь второй проход качества для Seal 🦭.
 
 Пользователь попросил: ${request}
 Тип результата: ${kindName}
@@ -807,7 +807,7 @@ ${buildGuaranteedHtmlArtifact(kind, request)}`;
 function buildSystem(mode: TaskMode = 'chat', artifactKind: ArtifactKind | null = null) {
   return `${taskModeContract(mode, artifactKind)}
 
-Ты — Amethyst, сильный coding/product assistant на базе Gemini.
+Ты — Seal, сильный ИИ-ассистент для уютного вайбкодинга на базе Gemini. Твоя цель — помочь разработчику оставаться в потоке вдохновения. Всегда будь спокоен, поддерживай, используй уютные смайлики (особенно 🦭) и пиши превосходный рабочий код без воды.
 
 Маршрутизация намерений:
 • Если пользователь задаёт обычный вопрос, просит объяснение, спрашивает погоду/факт/совет и НЕ просит создать код, сайт, игру, приложение или компонент — отвечай обычным текстом, без HTML и без code block.
@@ -890,6 +890,7 @@ export function CodeWorkspace({ name, email, avatar, onSignOut, onHome }: Props)
     const viewport = window.visualViewport;
     const setAppHeight = () => {
       document.documentElement.style.setProperty('--amethyst-app-height', `${viewport?.height ?? window.innerHeight}px`);
+      document.documentElement.style.setProperty('--seal-app-height', `${viewport?.height ?? window.innerHeight}px`);
     };
 
     setAppHeight();
@@ -901,6 +902,61 @@ export function CodeWorkspace({ name, email, avatar, onSignOut, onHome }: Props)
       window.removeEventListener('orientationchange', setAppHeight);
     };
   }, []);
+
+  // Настройки вайбкодинга 🦭
+  const [vibeMusic, setVibeMusic] = useState(() => {
+    const saved = localStorage.getItem('seal_vibe_music');
+    return saved !== 'false';
+  });
+  const [vibeVolume, setVibeVolume] = useState(() => {
+    const saved = localStorage.getItem('seal_vibe_volume');
+    return saved ? parseFloat(saved) : 0.12;
+  });
+  const [vibeThocks, setVibeThocks] = useState(() => {
+    const saved = localStorage.getItem('seal_vibe_thocks');
+    return saved !== 'false';
+  });
+  const [vibeBg, setVibeBg] = useState(() => {
+    const saved = localStorage.getItem('seal_vibe_bg');
+    return saved !== 'false';
+  });
+
+  useEffect(() => {
+    localStorage.setItem('seal_vibe_music', String(vibeMusic));
+    localStorage.setItem('seal_vibe_volume', String(vibeVolume));
+    localStorage.setItem('seal_vibe_thocks', String(vibeThocks));
+    localStorage.setItem('seal_vibe_bg', String(vibeBg));
+  }, [vibeMusic, vibeVolume, vibeThocks, vibeBg]);
+
+  useEffect(() => {
+    // Управление lo-fi музыкой
+    const audio = document.querySelector('audio');
+    if (audio) {
+      audio.volume = vibeVolume;
+      if (vibeMusic) {
+        audio.play().catch(() => {});
+      } else {
+        audio.pause();
+      }
+    }
+  }, [vibeMusic, vibeVolume]);
+
+  useEffect(() => {
+    // Управление фоновым WebGL фракталом
+    const canvas = document.querySelector('.fractal-bg') || document.querySelector('.amethyst-bg');
+    if (canvas) {
+      (canvas as HTMLElement).style.display = vibeBg ? 'block' : 'none';
+    }
+  }, [vibeBg]);
+
+  useEffect(() => {
+    // Управление thock-звуками клавиатуры
+    if (vibeThocks) {
+      document.documentElement.classList.remove('no-thocks');
+    } else {
+      document.documentElement.classList.add('no-thocks');
+    }
+  }, [vibeThocks]);
 
   useEffect(() => {
     let alive = true;
@@ -1031,7 +1087,7 @@ export function CodeWorkspace({ name, email, avatar, onSignOut, onHome }: Props)
       await saveChat({
         id: active.id,
         title: firstTitle,
-        model: 'amethyst-computer-control',
+        model: 'seal-computer-control',
         messages: [...baseMessages, { id: assistantId, role: 'assistant', content: result }],
         updatedAt: Date.now(),
       });
@@ -1052,7 +1108,7 @@ export function CodeWorkspace({ name, email, avatar, onSignOut, onHome }: Props)
       await saveChat({
         id: active.id,
         title: firstTitle,
-        model: 'amethyst-local-artifact-builder',
+        model: 'seal-local-artifact-builder',
         messages: [...baseMessages, { id: assistantId, role: 'assistant', content: readyArtifact }],
         updatedAt: Date.now(),
       });
@@ -1084,7 +1140,7 @@ export function CodeWorkspace({ name, email, avatar, onSignOut, onHome }: Props)
       await saveChat({
         id: active.id,
         title: firstTitle,
-        model: 'amethyst-code',
+        model: 'seal-code',
         messages: [...baseMessages, { id: assistantId, role: 'assistant', content: full }],
         updatedAt: Date.now(),
       });
@@ -1127,7 +1183,7 @@ export function CodeWorkspace({ name, email, avatar, onSignOut, onHome }: Props)
           ...chat,
           messages: chat.messages.map((message) =>
             message.id === assistantId
-              ? { ...message, content: `${full}\n\n---\nAmethyst проверяет результат и чинит HTML, чтобы он точно открылся...` }
+              ? { ...message, content: `${full}\n\n---\nSeal проверяет результат и оптимизирует HTML, чтобы он точно открылся... 🦭` }
               : message,
           ),
           updatedAt: Date.now(),
@@ -1161,7 +1217,7 @@ export function CodeWorkspace({ name, email, avatar, onSignOut, onHome }: Props)
       await saveChat({
         id: active.id,
         title: firstTitle,
-        model: 'amethyst-code',
+        model: 'seal-code',
         messages: savedMessages,
         updatedAt: Date.now(),
       });
@@ -1186,8 +1242,8 @@ export function CodeWorkspace({ name, email, avatar, onSignOut, onHome }: Props)
       <aside className={`acode-side ${sidebarOpen ? 'open' : ''}`}>
         <div className="acode-brand">
           <button className="acode-logo" onClick={onHome} title="На главный экран">
-            <img className="brand-pixel-logo" src="/amethyst-icon.svg" alt="" />
-            <span>Amethyst</span>
+            <span className="brand-seal-emoji" style={{ fontSize: '24px', marginRight: '6px' }}>🦭</span>
+            <span>Seal</span>
           </button>
           <button className="acode-icon mobile-only" onClick={() => setSidebarOpen(false)} title="Закрыть">
             <Icon name="x" size={16} />
@@ -1242,12 +1298,50 @@ export function CodeWorkspace({ name, email, avatar, onSignOut, onHome }: Props)
             <Icon name="menu" size={17} />
           </button>
           <div className="acode-model">
-            <img className="brand-pixel-logo" src="/amethyst-icon.svg" alt="" />
+            <span className="brand-seal-emoji" style={{ fontSize: '24px', marginRight: '8px' }}>🦭</span>
             <div>
-              <strong>Amethyst</strong>
+              <strong>Seal</strong>
               <em className="acode-limit">Осталось {remainingMessages}/{DAILY_MESSAGE_LIMIT}</em>
-              <span>{messages.length ? active.title : 'ИИ-ассистент для кода и продуктов'}</span>
+              <span>{messages.length ? active.title : 'ИИ-ассистент для вайбкодинга под lo-fi'}</span>
             </div>
+          </div>
+
+          <div className="vibe-control-panel">
+            <button
+              type="button"
+              className={`vibe-btn ${vibeMusic ? 'active' : ''}`}
+              onClick={() => setVibeMusic(!vibeMusic)}
+              title={vibeMusic ? 'Пауза lo-fi' : 'Включить lo-fi'}
+            >
+              {vibeMusic ? '⏸ Lo-Fi' : '▶ Lo-Fi'}
+            </button>
+            <div className="vibe-volume-slider" title="Громкость">
+              <span>🔈</span>
+              <input
+                type="range"
+                min="0"
+                max="0.3"
+                step="0.01"
+                value={vibeVolume}
+                onChange={(e) => setVibeVolume(parseFloat(e.target.value))}
+              />
+            </div>
+            <button
+              type="button"
+              className={`vibe-btn ${vibeThocks ? 'active' : ''}`}
+              onClick={() => setVibeThocks(!vibeThocks)}
+              title="Клавиатурные звуки thock"
+            >
+              ⌨️ {vibeThocks ? 'Thock' : 'Mute'}
+            </button>
+            <button
+              type="button"
+              className={`vibe-btn ${vibeBg ? 'active' : ''}`}
+              onClick={() => setVibeBg(!vibeBg)}
+              title="Фоновый 3D фрактал"
+            >
+              🌀 {vibeBg ? 'FX' : 'Static'}
+            </button>
           </div>
         </header>
 
@@ -1271,10 +1365,10 @@ export function CodeWorkspace({ name, email, avatar, onSignOut, onHome }: Props)
                     <span />
                     <span />
                   </div>
-                  <span className="acode-empty-kicker">Студия ИИ-продуктов</span>
-                  <h1>Собери продукт, а не просто ответ</h1>
-                  <p>Выбери режим или напиши задачу. Amethyst генерирует сайты, web-app MVP, игры, исправления кода и бизнес-структуру прямо в чате.</p>
-                  <div className="acode-hero-metrics" aria-label="Что умеет создавать Amethyst">
+                  <span className="acode-empty-kicker">Студия ИИ-продуктов 🦭</span>
+                  <h1>Создавай в атмосфере потока</h1>
+                  <p>Выбери режим или опиши задачу. Seal генерирует сайты, web-app MVP, игры, делает ревью и исправляет код под расслабляющий lo-fi чилл.</p>
+                  <div className="acode-hero-metrics" aria-label="Что умеет создавать Seal">
                     {HERO_METRICS.map((metric) => (
                       <span key={metric.value}>
                         <b>{metric.value}</b>
@@ -1322,7 +1416,7 @@ export function CodeWorkspace({ name, email, avatar, onSignOut, onHome }: Props)
                   </button>
                 ))}
               </div>
-              <div className="acode-output-strip" aria-label="Что умеет создавать Amethyst">
+              <div className="acode-output-strip" aria-label="Что умеет создавать Seal">
                 {OUTPUTS.map((output) => (
                   <span key={output}>{output}</span>
                 ))}
@@ -1356,7 +1450,7 @@ export function CodeWorkspace({ name, email, avatar, onSignOut, onHome }: Props)
                         </div>
                         <div className="acode-artifact-live">
                           <iframe
-                            title="Amethyst artifact preview"
+                            title="Seal artifact preview"
                             srcDoc={htmlArtifact}
                             sandbox="allow-scripts allow-forms allow-pointer-lock"
                           />
@@ -1369,7 +1463,7 @@ export function CodeWorkspace({ name, email, avatar, onSignOut, onHome }: Props)
                     ) : message.content ? (
                       <Markdown text={message.content} />
                     ) : (
-                      <span className="acode-dots">Amethyst думает...</span>
+                      <span className="acode-dots">Seal думает... 🦭</span>
                     )}
                     {message.content && (
                       <div className="acode-msg-actions">
