@@ -2,8 +2,26 @@
 // чтобы у каждого агента был свой узнаваемый вид (и он не менялся при перезагрузке).
 
 const EMOJIS = [
-  '🤖', '🧠', '✨', '🚀', '🎯', '📚', '🎨', '🧪', '⚡', '🦊',
-  '🐱', '🌟', '🔮', '🎮', '💡', '🛠️', '🧭', '🎓', '🍀', '🐉',
+  '🤖',
+  '🧠',
+  '✨',
+  '🚀',
+  '🎯',
+  '📚',
+  '🎨',
+  '🧪',
+  '⚡',
+  '🦊',
+  '🐱',
+  '🌟',
+  '🔮',
+  '🎮',
+  '💡',
+  '🛠️',
+  '🧭',
+  '🎓',
+  '🍀',
+  '🐉',
 ];
 
 const GRADIENTS = [
@@ -17,6 +35,17 @@ const GRADIENTS = [
   'linear-gradient(135deg, #5cff9d, #2dd4bf)',
 ];
 
+const COLORS = [
+  '#7c5cff', // purple
+  '#ff6b9d', // pink
+  '#4ea8ff', // blue
+  '#ffb347', // orange
+  '#2dd4bf', // teal
+  '#c44fff', // violet
+  '#ff8a5c', // salmon
+  '#5cff9d', // green
+];
+
 // Простой стабильный хеш строки в число.
 function hash(str: string): number {
   let h = 0;
@@ -27,10 +56,16 @@ function hash(str: string): number {
   return Math.abs(h);
 }
 
-export function avatarFor(seed: string): { emoji: string; gradient: string } {
+export function avatarFor(agent: { id: string; avatar_seed: string | null }): {
+  emoji: string;
+  gradient: string;
+  color: string;
+} {
+  const seed = agent.avatar_seed || agent.id;
   const h = hash(seed);
   return {
     emoji: EMOJIS[h % EMOJIS.length],
     gradient: GRADIENTS[h % GRADIENTS.length],
+    color: COLORS[h % COLORS.length],
   };
 }

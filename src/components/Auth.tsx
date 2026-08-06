@@ -1,70 +1,93 @@
 import { useState } from 'react';
 import { supabase } from '../lib/supabase';
+import { toast } from 'react-hot-toast';
+import { motion } from 'framer-motion';
 
 // Вход и регистрация по email + паролю.
 export function Auth() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [mode, setMode] = useState<'signin' | 'signup'>('signin');
-  const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setBusy(true);
-    setMessage('');
     try {
       const fn =
         mode === 'signup'
           ? supabase.auth.signUp({ email, password })
           : supabase.auth.signInWithPassword({ email, password });
       const { error } = await fn;
-      if (error) setMessage(error.message);
-      else if (mode === 'signup') setMessage('Готово! Проверь почту, если нужно подтверждение.');
+      if (error) toast.error(error.message);
+      else if (mode === 'signup') toast.success('Готово! Проверь почту, если нужно подтверждение.');
     } catch {
-      setMessage('Что-то пошло не так. Попробуй ещё раз.');
+      toast.error('Что-то пошло не так. Попробуй ещё раз.');
     } finally {
       setBusy(false);
     }
   }
 
   return (
-    <section className="card">
-      <h2>{mode === 'signin' ? 'С возвращением 👋' : 'Создай аккаунт'}</h2>
-      <p className="subtitle">
-        {mode === 'signin'
-          ? 'Войди, чтобы продолжить создавать ИИ-агентов.'
-          : 'Зарегистрируйся и собери своего первого ИИ-агента.'}
-      </p>
-      <form onSubmit={handleSubmit} className="form">
-        <input
-          type="email"
-          placeholder="email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          required
-        />
-        <input
-          type="password"
-          placeholder="пароль (6+ символов)"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          minLength={6}
-          required
-        />
-        <button type="submit" disabled={busy}>
-          {busy ? <span className="spinner" /> : null}
-          {busy ? 'Подождите…' : mode === 'signin' ? 'Войти' : 'Создать аккаунт'}
-        </button>
-      </form>
-      {message && <p className="message">{message}</p>}
-      <button
-        className="ghost"
-        style={{ marginTop: 14, width: '100%' }}
-        onClick={() => setMode(mode === 'signin' ? 'signup' : 'signin')}
+    <div className="auth-wrap">
+      <motion.div
+        className="card auth-card"
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.4, ease: 'easeOut' }}
       >
-        {mode === 'signin' ? 'Нет аккаунта? Зарегистрируйся' : 'Уже есть аккаунт? Войти'}
-      </button>
-    </section>
+        <div className="auth-logo">
+          <div className="auth-logo-icon">🚀</div>
+          <h1 className="auth-logo-title">RIFT</h1>
+          <p className="auth-logo-sub">Твоя студия ИИ-агентов</p>
+        </div>
+
+        <form onSubmit={handleSubmit} className="form">
+          <motion.input
+            type="email"
+            placeholder="Email"
+            value={email}
+            onChange={e => setEmail(e.target.value)}
+            required
+            autoComplete="email"
+            whileFocus={{
+              boxShadow: '0 0 0 2px var(--accent)',
+            }}
+          />
+          <motion.input
+            type="password"
+            placeholder="Пароль (6+ символов)"
+            value={password}
+            onChange={e => setPassword(e.target.value)}
+            minLength={6}
+            autoComplete={mode === 'signin' ? 'current-password' : 'new-password'}
+            required
+            whileFocus={{
+              boxShadow: '0 0 0 2px var(--accent)',
+            }}
+          />
+          <motion.button
+            type="submit"
+            disabled={busy}
+            whileHover={{ scale: 1.03, y: -1 }}
+            whileTap={{ scale: 0.97 }}
+            transition={{ type: 'spring', stiffness: 400, damping: 17 }}
+          >
+            {busy ? <span className="spinner" /> : null}
+            {busy ? 'Подождите…' : mode === 'signin' ? 'Войти' : 'Создать аккаунт'}
+          </motion.button>
+          <motion.button
+            type="button"
+            className="ghost"
+            style={{ marginTop: 14, width: '100%' }}
+            onClick={() => setMode(mode === 'signin' ? 'signup' : 'signin')}
+            whileHover={{ scale: 1.02 }}
+            whileTap={{ scale: 0.98 }}
+          >
+            {mode === 'signin' ? 'Нет аккаунта? Зарегистрироваться' : 'Уже есть аккаунт? Войти'}
+          </motion.button>
+        </form>
+      </motion.div>
+    </div>
   );
 }
