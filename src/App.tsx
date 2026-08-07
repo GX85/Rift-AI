@@ -26,6 +26,13 @@ export default function App() {
     });
     const { data: sub } = supabase.auth.onAuthStateChange((_event, s) => {
       setSession(s);
+      if (s) {
+        localStorage.removeItem(GUEST_KEY);
+        setGuest(false);
+        setPlatformPicked(true);
+        if (localStorage.getItem(PLATFORM_PICKED_KEY) !== '1')
+          rememberPlatform(readEntryPlatform());
+      }
     });
     return () => sub.subscription.unsubscribe();
   }, []);

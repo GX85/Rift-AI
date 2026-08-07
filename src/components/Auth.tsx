@@ -9,9 +9,10 @@ export function Auth() {
   const [password, setPassword] = useState('');
   const [mode, setMode] = useState<'signin' | 'signup'>('signin');
   const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState('');
 
-  async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
+  async function signInWithGoogle() {
+    if (wish.trim()) localStorage.setItem('rift_wish', wish.trim());
     setBusy(true);
     try {
       const fn =
@@ -26,6 +27,28 @@ export function Auth() {
     } finally {
       setBusy(false);
     }
+  }
+
+  async function start() {
+    if (onEnter) {
+      const normalizedCode = accessCode
+        .trim()
+        .toLowerCase()
+        .replace(/[^a-z0-9]/g, '');
+      if (!ACCESS_CODES.includes(normalizedCode)) {
+        setMessage("Введи код доступа: It'sAmethyst, AmethystAI или AmethystPlus.");
+        return;
+      }
+      if (wish.trim()) localStorage.setItem('rift_wish', wish.trim());
+      onEnter();
+      return;
+    }
+    await signInWithGoogle();
+  }
+
+  function onSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    start();
   }
 
   return (

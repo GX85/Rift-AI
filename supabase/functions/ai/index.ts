@@ -1,9 +1,18 @@
 // AI-функция на бесплатном ключе Google Gemini.
-// Вызов с фронта: supabase.functions.invoke('ai', { body: { prompt, system, history, temperature } })
+// Вызов с фронта:
+//   • обычный:   supabase.functions.invoke('ai', { body: { prompt, system, history, temperature } })
+//   • стриминг:  fetch(<url>/functions/v1/ai, { body: { ..., stream: true } }) → читаешь response.body
 //
 // Эта версия поддерживает стриминг ответа.
 
 import { readLines } from 'https://deno.land/std@0.224.0/io/read_lines.ts';
+
+// В рантайме Supabase Edge Functions объект Deno есть всегда.
+// Это объявление нужно только редактору (обычному TypeScript), чтобы он не подсвечивал «Deno».
+declare const Deno: {
+  env: { get(key: string): string | undefined };
+  serve(handler: (req: Request) => Response | Promise<Response>): void;
+};
 
 const GEMINI_API_KEY = Deno.env.get('GEMINI_API_KEY');
 // gemini-1.5-flash — самая умная из быстрых моделей.
@@ -17,8 +26,8 @@ const cors = {
 // Достаём весь текст из ответа (у "думающих" моделей бывает несколько частей).
 function extractText(data: unknown): string {
   const parts =
-    (data as { candidates?: { content?: { parts?: { text?: string }[] } }[] })?.candidates?.[0]
-      ?.content?.parts ?? [];
+    (data as { candidates?: { content?: { parts?: { text?: string; thought?: boolean }[] } }[] })
+      ?.candidates?.[0]?.content?.parts ?? [];
   return parts
     .map(p => p.text ?? '')
     .join('')
@@ -34,9 +43,11 @@ Deno.serve(async req => {
         'Нет GEMINI_API_KEY. Поставь секрет: npm run ai:secret -- GEMINI_API_KEY=...'
       );
     }
-    // history — массив {role, text} для памяти диалога; temperature — «креативность» (0–1).
-    const { prompt, system, history, temperature } = await req.json();
+    // history — массив {role, text} для памяти диалога; temperature — «креативность» (0–1);
+    // stream — если true, ответ отдаётся по кусочкам (печатается в реальном времени).
+    const { prompt, system, history, temperature, maxTokens, stream, model } = await req.json();
     if (!prompt) throw new Error('Нужно поле prompt');
+    const models = modelChain(typeof model === 'string' ? model : undefined);
 
     const pastContents = (history ?? [])
       .filter((h: { role: string; text: string }) => h.text) // Игнорируем пустые сообщения

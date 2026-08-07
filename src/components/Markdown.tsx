@@ -4,10 +4,60 @@ import React, { useState } from 'react';
 // Поддерживает: **жирный**, `код`, заголовки (#), списки (-, •, 1.), абзацы и блоки кода (```).
 // Умные модели часто отвечают в markdown — так ответы выглядят аккуратно.
 
-// Разбор строки на куски: **жирный** и `код`.
+// ── Подсветка кода (универсальная, без зависимостей) ──
+const TOKEN =
+  /(\/\*[\s\S]*?\*\/|\/\/[^\n]*|#[^\n]*)|("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|`(?:[^`\\]|\\.)*`)|(\b\d+(?:\.\d+)?\b)|\b(const|let|var|function|return|if|else|elif|for|while|class|import|export|from|new|await|async|def|print|public|private|void|int|float|string|str|bool|boolean|true|false|null|None|True|False|in|of|try|except|catch|finally|throw|this|self|interface|type|enum)\b/g;
+
+function highlight(code: string): React.ReactNode[] {
+  const out: React.ReactNode[] = [];
+  let last = 0;
+  let key = 0;
+  let m: RegExpExecArray | null;
+  TOKEN.lastIndex = 0;
+  while ((m = TOKEN.exec(code)) !== null) {
+    if (m.index > last) out.push(code.slice(last, m.index));
+    const cls = m[1] ? 'tk-com' : m[2] ? 'tk-str' : m[3] ? 'tk-num' : 'tk-kw';
+    out.push(
+      <span key={key++} className={cls}>
+        {m[0]}
+      </span>
+    );
+    last = m.index + m[0].length;
+  }
+  if (last < code.length) out.push(code.slice(last));
+  return out;
+}
+
+function CodeBlock({ code, lang }: { code: string; lang: string }) {
+  const [copied, setCopied] = useState(false);
+  function copy() {
+    navigator.clipboard
+      .writeText(code)
+      .then(() => {
+        setCopied(true);
+        setTimeout(() => setCopied(false), 1500);
+      })
+      .catch(() => {});
+  }
+  return (
+    <div className="code-block">
+      <div className="code-head">
+        <span className="code-lang">{lang || 'code'}</span>
+        <button className="code-copy" onClick={copy}>
+          {copied ? '✓ скопировано' : 'копировать'}
+        </button>
+      </div>
+      <pre className="md-pre">
+        <code>{highlight(code)}</code>
+      </pre>
+    </div>
+  );
+}
+
+// Разбор строки: **жирный**, `код`, [текст](url).
 function renderInline(text: string): React.ReactNode[] {
   const nodes: React.ReactNode[] = [];
-  const regex = /(\*\*[^*]+\*\*|`[^`]+`)/g;
+  const regex = /(\*\*[^*]+\*\*|`[^`]+`|\[[^\]]+\]\([^)]+\))/g;
   let last = 0;
   let key = 0;
   let m: RegExpExecArray | null;
