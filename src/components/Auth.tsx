@@ -3,16 +3,14 @@ import { supabase } from '../lib/supabase';
 import { toast } from 'react-hot-toast';
 import { motion } from 'framer-motion';
 
-// Вход и регистрация по email + паролю.
 export function Auth() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [mode, setMode] = useState<'signin' | 'signup'>('signin');
   const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState('');
 
-  async function signInWithGoogle() {
-    if (wish.trim()) localStorage.setItem('rift_wish', wish.trim());
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
     setBusy(true);
     try {
       const fn =
@@ -29,28 +27,6 @@ export function Auth() {
     }
   }
 
-  async function start() {
-    if (onEnter) {
-      const normalizedCode = accessCode
-        .trim()
-        .toLowerCase()
-        .replace(/[^a-z0-9]/g, '');
-      if (!ACCESS_CODES.includes(normalizedCode)) {
-        setMessage("Введи код доступа: It'sAmethyst, AmethystAI или AmethystPlus.");
-        return;
-      }
-      if (wish.trim()) localStorage.setItem('rift_wish', wish.trim());
-      onEnter();
-      return;
-    }
-    await signInWithGoogle();
-  }
-
-  function onSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    start();
-  }
-
   return (
     <div className="auth-wrap">
       <motion.div
@@ -60,8 +36,25 @@ export function Auth() {
         transition={{ duration: 0.4, ease: 'easeOut' }}
       >
         <div className="auth-logo">
-          <div className="auth-logo-icon">🚀</div>
-          <h1 className="auth-logo-title">RIFT</h1>
+          <div
+            className="auth-logo-icon"
+            style={{ background: 'linear-gradient(135deg, #00d4ff, #7c5cff)' }}
+          >
+            <span style={{ fontSize: 32 }}>⚡</span>
+          </div>
+          <h1 className="auth-logo-title">
+            Gen
+            <span
+              style={{
+                background: 'linear-gradient(135deg, #00d4ff, #7c5cff)',
+                WebkitBackgroundClip: 'text',
+                backgroundClip: 'text',
+                WebkitTextFillColor: 'transparent',
+              }}
+            >
+              .ai
+            </span>
+          </h1>
           <p className="auth-logo-sub">Твоя студия ИИ-агентов</p>
         </div>
 

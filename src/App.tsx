@@ -26,19 +26,10 @@ export default function App() {
     });
     const { data: sub } = supabase.auth.onAuthStateChange((_event, s) => {
       setSession(s);
-      if (s) {
-        localStorage.removeItem(GUEST_KEY);
-        setGuest(false);
-        setPlatformPicked(true);
-        if (localStorage.getItem(PLATFORM_PICKED_KEY) !== '1')
-          rememberPlatform(readEntryPlatform());
-      }
     });
     return () => sub.subscription.unsubscribe();
   }, []);
 
-  // Показываем онбординг, если профиль загружен и флаг ещё false.
-  // Важно: все хуки вызываются до любого раннего return (Rules of Hooks).
   useEffect(() => {
     if (profile && !profile.has_seen_onboarding) {
       setShowOnboarding(true);
@@ -59,7 +50,7 @@ export default function App() {
             borderWidth: 3,
           }}
         />
-        <span style={{ color: 'var(--soft)', fontSize: 14 }}>Загрузка Seal…</span>
+        <span style={{ color: 'var(--soft)', fontSize: 14 }}>Загрузка Gen.ai…</span>
       </div>
     );
 
@@ -83,9 +74,14 @@ export default function App() {
           {session && (
             <header className="header">
               <Link to="/" className="brand">
-                <div className="brand-logo">🚀</div>
-                <span className="brand-name">RIFT</span>
-                <span className="brand-tag">AI</span>
+                <div
+                  className="brand-logo"
+                  style={{ background: 'linear-gradient(135deg, #00d4ff, #7c5cff)' }}
+                >
+                  <span style={{ fontSize: 18 }}>⚡</span>
+                </div>
+                <span className="brand-name">Gen</span>
+                <span className="brand-tag">.ai</span>
               </Link>
               <div className="header-right">
                 <Link to="/profile" className="user-pill">
