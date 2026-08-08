@@ -127,7 +127,8 @@ export function Chat({
           prompt: text,
           system: buildSystem(agent),
           history,
-          temperature: 0.8,
+          temperature: 0.7,
+          model: agent.model,
         }),
       });
 

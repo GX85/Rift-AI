@@ -42,8 +42,21 @@ const BUILDER_SYSTEM = `Ты — конструктор ИИ-ассистент�
 // Гарантирует, что у агента всегда будет имя и системный промпт.
 const GeneratedAgentSchema = z.object({
   name: z.string().min(1),
-  description: z.string().default(''), // Описание может быть пустым
+  description: z.string().default(''),
   system_prompt: z.string().min(1),
+  model: z
+    .enum([
+      'gemini-2.5-pro',
+      'gemini-2.5-flash',
+      'gemini-2.0-flash',
+      'nanobanano',
+      'jules',
+      'opal',
+      'mixboard',
+      'google-ai-studio',
+      'stitch',
+    ])
+    .default('gemini-2.5-flash'),
 });
 
 function parseAgent(text: string): GeneratedAgent | null {
@@ -101,7 +114,7 @@ export function useAgents() {
   const loadAgents = useCallback(async () => {
     const { data, error } = await supabase
       .from('agents')
-      .select('id, user_id, name, description, system_prompt, avatar_seed, created_at')
+      .select('id, user_id, name, description, system_prompt, avatar_seed, model, created_at')
       .order('created_at', { ascending: false });
     if (error) {
       setError(error.message);
@@ -116,7 +129,7 @@ export function useAgents() {
   }, [loadAgents]);
 
   const createAgent = useCallback(
-    async (wish: string) => {
+    async (wish: string, model?: string) => {
       if (!wish.trim() || loading) return;
 
       const tempId = `temp-${Date.now()}`;
@@ -127,6 +140,7 @@ export function useAgents() {
         description: 'Идёт генерация...',
         system_prompt: '',
         avatar_seed: null,
+        model: (model as any) || 'gemini-2.5-flash',
         created_at: new Date().toISOString(),
       };
 
@@ -187,7 +201,7 @@ export function useAgents() {
 
         const { data: newAgent, error: dbError } = await supabase
           .from('agents')
-          .insert(generated)
+          .insert({ ...generated, model: 'gemini-2.5-flash' })
           .select()
           .single();
 

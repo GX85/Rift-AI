@@ -1,5 +1,16 @@
 // Этот файл содержит общие типы данных для всего проекта.
 
+export type ModelId =
+  | 'gemini-2.5-pro'
+  | 'gemini-2.5-flash'
+  | 'gemini-2.0-flash'
+  | 'nanobanano'
+  | 'jules'
+  | 'opal'
+  | 'mixboard'
+  | 'google-ai-studio'
+  | 'stitch';
+
 /**
  * Представляет ИИ-агента, созданного пользователем.
  */
@@ -10,19 +21,26 @@ export type Agent = {
   name: string;
   description: string;
   system_prompt: string;
+  model: ModelId;
   created_at: string;
 };
 
 /**
  * Поля агента, которые можно изменять.
  */
-export type UpdatableAgent = Pick<Agent, 'name' | 'description' | 'system_prompt' | 'avatar_seed'>;
+export type UpdatableAgent = Pick<
+  Agent,
+  'name' | 'description' | 'system_prompt' | 'avatar_seed' | 'model'
+>;
 
 /**
  * Представляет структуру данных, которую генерирует ИИ при создании агента.
  * Используем Pick для переиспользования типа Agent.
  */
-export type GeneratedAgent = Pick<UpdatableAgent, 'name' | 'description' | 'system_prompt'>;
+export type GeneratedAgent = Pick<
+  UpdatableAgent,
+  'name' | 'description' | 'system_prompt' | 'model'
+>;
 
 /**
  * Представляет сообщение в чате с агентом.

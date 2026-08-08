@@ -1,34 +1,40 @@
-// AI-функция на бесплатном ключе Google Gemini.
-// Вызов с фронта:
-//   • обычный:   supabase.functions.invoke('ai', { body: { prompt, system, history, temperature } })
-//   • стриминг:  fetch(<url>/functions/v1/ai, { body: { ..., stream: true } }) → читаешь response.body
-//
-// Эта версия поддерживает стриминг ответа.
+// AI-функция: поддерживает Gemini 2.5 Pro/Flash, 2.0 Flash + экспериментальные модели Google.
+// Вызов с фронта: supabase.functions.invoke('ai', { body: { prompt, system, history, temperature, model, stream } })
 
 import { readLines } from 'https://deno.land/std@0.224.0/io/read_lines.ts';
 
-// В рантайме Supabase Edge Functions объект Deno есть всегда.
-// Это объявление нужно только редактору (обычному TypeScript), чтобы он не подсвечивал «Deno».
 declare const Deno: {
   env: { get(key: string): string | undefined };
   serve(handler: (req: Request) => Response | Promise<Response>): void;
 };
 
 const GEMINI_API_KEY = Deno.env.get('GEMINI_API_KEY');
-// gemini-1.5-flash — самая умная из быстрых моделей.
-const MODEL = 'gemini-1.5-flash';
+
+const MODEL_CONFIG: Record<string, { id: string; thinking?: boolean }> = {
+  'gemini-2.5-pro': { id: 'gemini-2.5-pro', thinking: true },
+  'gemini-2.5-flash': { id: 'gemini-2.5-flash', thinking: true },
+  'gemini-2.0-flash': { id: 'gemini-2.0-flash' },
+  nanobanano: { id: 'gemini-2.0-flash' },
+  jules: { id: 'gemini-2.5-flash' },
+  opal: { id: 'gemini-2.5-pro' },
+  mixboard: { id: 'gemini-2.5-flash' },
+  'google-ai-studio': { id: 'gemini-2.5-pro' },
+  stitch: { id: 'gemini-2.5-flash' },
+};
+
+const DEFAULT_MODEL = 'gemini-2.5-flash';
 
 const cors = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 };
 
-// Достаём весь текст из ответа (у "думающих" моделей бывает несколько частей).
 function extractText(data: unknown): string {
   const parts =
     (data as { candidates?: { content?: { parts?: { text?: string; thought?: boolean }[] } }[] })
       ?.candidates?.[0]?.content?.parts ?? [];
   return parts
+    .filter(p => !p.thought)
     .map(p => p.text ?? '')
     .join('')
     .trim();
@@ -43,32 +49,39 @@ Deno.serve(async req => {
         'Нет GEMINI_API_KEY. Поставь секрет: npm run ai:secret -- GEMINI_API_KEY=...'
       );
     }
-    // history — массив {role, text} для памяти диалога; temperature — «креативность» (0–1);
-    // stream — если true, ответ отдаётся по кусочкам (печатается в реальном времени).
+
     const { prompt, system, history, temperature, maxTokens, stream, model } = await req.json();
     if (!prompt) throw new Error('Нужно поле prompt');
-    const models = modelChain(typeof model === 'string' ? model : undefined);
+
+    const modelKey = typeof model === 'string' && model in MODEL_CONFIG ? model : DEFAULT_MODEL;
+    const { id: modelId, thinking } = MODEL_CONFIG[modelKey];
 
     const pastContents = (history ?? [])
-      .filter((h: { role: string; text: string }) => h.text) // Игнорируем пустые сообщения
+      .filter((h: { role: string; text: string }) => h.text)
       .map((h: { role: string; text: string }) => ({
         role: h.role === 'assistant' ? 'model' : 'user',
         parts: [{ text: h.text }],
       }));
 
+    const genConfig: Record<string, unknown> = {
+      temperature: typeof temperature === 'number' ? temperature : 0.7,
+      maxOutputTokens: typeof maxTokens === 'number' ? maxTokens : 8192,
+      topP: 0.95,
+    };
+
+    if (thinking) {
+      genConfig.thinkingConfig = { includeThoughts: false };
+    }
+
     const res = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:streamGenerateContent?key=${GEMINI_API_KEY}&alt=sse`,
+      `https://generativelanguage.googleapis.com/v1beta/models/${modelId}:streamGenerateContent?key=${GEMINI_API_KEY}&alt=sse`,
       {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           systemInstruction: system ? { parts: [{ text: system }] } : undefined,
           contents: [...pastContents, { role: 'user', parts: [{ text: prompt }] }],
-          generationConfig: {
-            temperature: typeof temperature === 'number' ? temperature : 0.9,
-            maxOutputTokens: 2048,
-            topP: 0.95,
-          },
+          generationConfig: genConfig,
         }),
       }
     );
@@ -84,7 +97,7 @@ Deno.serve(async req => {
       }
     }
 
-    const stream = new ReadableStream({
+    const responseStream = new ReadableStream({
       async start(controller) {
         if (!res.body) {
           controller.close();
@@ -107,7 +120,7 @@ Deno.serve(async req => {
       },
     });
 
-    return new Response(stream, {
+    return new Response(responseStream, {
       headers: { ...cors, 'Content-Type': 'text/plain; charset=utf-8' },
     });
   } catch (e) {
