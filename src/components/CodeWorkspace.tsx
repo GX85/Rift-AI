@@ -4,6 +4,7 @@ import { Icon } from './Icons';
 import { streamGemini } from '../lib/gemini';
 import { deleteChatRow, loadChats, saveChat } from '../lib/chatsStore';
 import { detectComputerIntent, runComputerIntent } from '../lib/computerControl';
+import { isPlus } from '../lib/account';
 
 type Message = { id: string; role: 'user' | 'assistant'; content: string };
 type Chat = { id: string; title: string; messages: Message[]; updatedAt: number };
@@ -876,6 +877,7 @@ export function CodeWorkspace({ name, email, avatar, onSignOut, onHome }: Props)
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [usage, setUsage] = useState<MessageUsage>(() => readMessageUsage());
+  const [showProfileModal, setShowProfileModal] = useState(false);
 
   const fileRef = useRef<HTMLInputElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
@@ -1224,13 +1226,13 @@ export function CodeWorkspace({ name, email, avatar, onSignOut, onHome }: Props)
           ))}
         </div>
 
-        <div className="acode-user">
+        <div className="acode-user" onClick={() => setShowProfileModal(true)} style={{ cursor: 'pointer' }}>
           {avatar ? <img src={avatar} alt="" referrerPolicy="no-referrer" /> : <b>{name.slice(0, 1).toUpperCase()}</b>}
-          <div>
+          <div style={{ flex: 1, minWidth: 0 }}>
             <strong>{name}</strong>
-            <span>{email || 'guest'}</span>
+            <span style={{ display: 'block', textOverflow: 'ellipsis', overflow: 'hidden', whiteSpace: 'nowrap' }}>{email || 'guest'}</span>
           </div>
-          <button className="acode-icon" onClick={onSignOut} title="Выйти">
+          <button className="acode-icon" onClick={(e) => { e.stopPropagation(); onSignOut(); }} title="Выйти">
             <Icon name="logout" size={16} />
           </button>
         </div>
@@ -1458,6 +1460,52 @@ export function CodeWorkspace({ name, email, avatar, onSignOut, onHome }: Props)
           </form>
         </footer>
       </main>
+
+      {showProfileModal && (
+        <div className="modal-scrim" onClick={() => setShowProfileModal(false)} style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.65)', display: 'grid', placeItems: 'center', zIndex: 1000, backdropFilter: 'blur(8px)' }}>
+          <div className="modal" onClick={(e) => e.stopPropagation()} style={{ background: '#111113', border: '1px solid #ffffff1a', borderRadius: '24px', padding: '24px', width: 'min(420px, 94vw)', color: '#fff', position: 'relative', boxShadow: '0 20px 50px rgba(0,0,0,0.8)' }}>
+            <div className="modal-head" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '18px' }}>
+              <h3 style={{ margin: 0, fontSize: '18px', fontWeight: 900 }}>Профиль пользователя</h3>
+              <button className="icon-only" onClick={() => setShowProfileModal(false)} style={{ background: 'transparent', border: 0, color: '#a1a1aa', cursor: 'pointer', fontSize: '18px' }}>
+                ✕
+              </button>
+            </div>
+
+            <div className="acct" style={{ display: 'flex', gap: '14px', alignItems: 'center', marginBottom: '20px', borderBottom: '1px solid #ffffff12', paddingBottom: '16px' }}>
+              {avatar ? (
+                <img className="acct-ava" src={avatar} alt="" referrerPolicy="no-referrer" style={{ width: '48px', height: '48px', borderRadius: '50%', objectFit: 'cover' }} />
+              ) : (
+                <div className="acct-ava user-initial" style={{ width: '48px', height: '48px', borderRadius: '50%', background: '#ffffff1a', display: 'grid', placeItems: 'center', fontSize: '18px', fontWeight: 'bold' }}>
+                  {name.charAt(0).toUpperCase()}
+                </div>
+              )}
+              <div className="acct-info">
+                <div className="acct-name" style={{ fontWeight: 'bold', fontSize: '16px' }}>{name}</div>
+                <div className="acct-email" style={{ color: '#a1a1aa', fontSize: '14px' }}>{email || 'без email'}</div>
+              </div>
+            </div>
+
+            <div className="stats" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '10px', marginBottom: '20px', textAlign: 'center' }}>
+              <div className="stat" style={{ background: '#ffffff08', padding: '12px 8px', borderRadius: '16px', border: '1px solid #ffffff12' }}>
+                <div className="stat-num" style={{ fontSize: '20px', fontWeight: 'bold' }}>{chats.length}</div>
+                <div className="stat-lbl" style={{ fontSize: '11px', color: '#a1a1aa', marginTop: '4px' }}>чатов</div>
+              </div>
+              <div className="stat" style={{ background: '#ffffff08', padding: '12px 8px', borderRadius: '16px', border: '1px solid #ffffff12' }}>
+                <div className="stat-num" style={{ fontSize: '20px', fontWeight: 'bold' }}>{remainingMessages}</div>
+                <div className="stat-lbl" style={{ fontSize: '11px', color: '#a1a1aa', marginTop: '4px' }}>сообщений</div>
+              </div>
+              <div className="stat" style={{ background: '#ffffff08', padding: '12px 8px', borderRadius: '16px', border: '1px solid #ffffff12' }}>
+                <div className="stat-num" style={{ fontSize: '14px', fontWeight: 'bold', padding: '4px 0' }}>{isPlus() ? 'Plus' : 'Free'}</div>
+                <div className="stat-lbl" style={{ fontSize: '11px', color: '#a1a1aa', marginTop: '4px' }}>статус</div>
+              </div>
+            </div>
+
+            <div className="set-foot" style={{ color: '#71717a', fontSize: '11px', textAlign: 'center', marginTop: '12px' }}>
+              Amethyst AI · работает на Gemini
+            </div>
+          </div>
+        </div>
+      )}
 
     </div>
   );
