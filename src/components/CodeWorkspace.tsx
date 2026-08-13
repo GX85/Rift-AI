@@ -4,6 +4,7 @@ import { Icon } from './Icons';
 import { streamGemini } from '../lib/gemini';
 import { deleteChatRow, loadChats, saveChat } from '../lib/chatsStore';
 import { detectComputerIntent, runComputerIntent } from '../lib/computerControl';
+import { isPlus } from '../lib/account';
 
 type Message = { id: string; role: 'user' | 'assistant'; content: string };
 type Chat = { id: string; title: string; messages: Message[]; updatedAt: number };
@@ -876,6 +877,29 @@ export function CodeWorkspace({ name, email, avatar, onSignOut, onHome }: Props)
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [usage, setUsage] = useState<MessageUsage>(() => readMessageUsage());
+  const [showProfileModal, setShowProfileModal] = useState(false);
+  const [showVibePanel, setShowVibePanel] = useState(false);
+  const [vibeAmbient, setVibeAmbient] = useState(() => localStorage.getItem('amethyst_vibe_ambient') !== 'off' ? 'on' : 'off');
+  const [vibeThocks, setVibeThocks] = useState(() => localStorage.getItem('amethyst_vibe_thocks') !== 'off' ? 'on' : 'off');
+  const [vibeVolume, setVibeVolume] = useState(() => {
+    const vol = localStorage.getItem('amethyst_vibe_volume');
+    return vol !== null ? parseFloat(vol) : 0.12;
+  });
+
+  const toggleVibeSetting = (key: 'amethyst_vibe_ambient' | 'amethyst_vibe_thocks') => {
+    const current = localStorage.getItem(key) !== 'off' ? 'on' : 'off';
+    const next = current === 'on' ? 'off' : 'on';
+    localStorage.setItem(key, next);
+    if (key === 'amethyst_vibe_ambient') setVibeAmbient(next);
+    if (key === 'amethyst_vibe_thocks') setVibeThocks(next);
+    window.dispatchEvent(new Event('amethyst-vibe-update'));
+  };
+
+  const updateVibeVolume = (vol: number) => {
+    localStorage.setItem('amethyst_vibe_volume', String(vol));
+    setVibeVolume(vol);
+    window.dispatchEvent(new Event('amethyst-vibe-update'));
+  };
 
   const fileRef = useRef<HTMLInputElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
@@ -1224,30 +1248,140 @@ export function CodeWorkspace({ name, email, avatar, onSignOut, onHome }: Props)
           ))}
         </div>
 
-        <div className="acode-user">
+        <div className="acode-user" onClick={() => setShowProfileModal(true)} style={{ cursor: 'pointer' }}>
           {avatar ? <img src={avatar} alt="" referrerPolicy="no-referrer" /> : <b>{name.slice(0, 1).toUpperCase()}</b>}
-          <div>
+          <div style={{ flex: 1, minWidth: 0 }}>
             <strong>{name}</strong>
-            <span>{email || 'guest'}</span>
+            <span style={{ display: 'block', textOverflow: 'ellipsis', overflow: 'hidden', whiteSpace: 'nowrap' }}>{email || 'guest'}</span>
           </div>
-          <button className="acode-icon" onClick={onSignOut} title="Выйти">
+          <button className="acode-icon" onClick={(e) => { e.stopPropagation(); onSignOut(); }} title="Выйти">
             <Icon name="logout" size={16} />
           </button>
         </div>
       </aside>
 
       <main className="acode-main" data-empty={messages.length === 0 ? 'true' : 'false'} data-busy={busy ? 'true' : 'false'}>
-        <header className="acode-top">
+        <header className="acode-top" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', position: 'relative' }}>
           <button className="acode-icon mobile-only" onClick={() => setSidebarOpen(true)} title="Меню">
             <Icon name="menu" size={17} />
           </button>
-          <div className="acode-model">
+          <div className="acode-model" style={{ flexShrink: 1, minWidth: 0 }}>
             <img className="brand-pixel-logo" src="/amethyst-icon.svg" alt="" />
             <div>
               <strong>Amethyst</strong>
               <em className="acode-limit">Осталось {remainingMessages}/{DAILY_MESSAGE_LIMIT}</em>
-              <span>{messages.length ? active.title : 'ИИ-ассистент для кода и продуктов'}</span>
+              <span style={{ textOverflow: 'ellipsis', overflow: 'hidden', whiteSpace: 'nowrap', display: 'block' }}>{messages.length ? active.title : 'ИИ-ассистент для кода и продуктов'}</span>
             </div>
+          </div>
+
+          <div className="acode-vibe-container" style={{ position: 'relative', marginLeft: 'auto' }}>
+            <button
+              onClick={() => setShowVibePanel(!showVibePanel)}
+              className="acode-vibe-btn"
+              title="Настройка атмосферы"
+              style={{
+                background: showVibePanel ? '#ffffff15' : '#ffffff09',
+                border: '1px solid #ffffff12',
+                borderRadius: '16px',
+                padding: '8px 14px',
+                color: '#fff',
+                cursor: 'pointer',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '8px',
+                fontSize: '12px',
+                fontWeight: 700,
+                transition: '0.2s',
+              }}
+            >
+              <Icon name="volume" size={15} />
+              <span className="vibe-text">Атмосфера</span>
+            </button>
+
+            {showVibePanel && (
+              <div
+                className="acode-vibe-dropdown"
+                style={{
+                  position: 'absolute',
+                  right: 0,
+                  top: 'calc(100% + 10px)',
+                  width: '240px',
+                  background: '#111113',
+                  border: '1px solid #ffffff1a',
+                  borderRadius: '20px',
+                  padding: '16px',
+                  boxShadow: '0 15px 35px rgba(0,0,0,0.6)',
+                  zIndex: 200,
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '12px',
+                }}
+              >
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid #ffffff12', paddingBottom: '8px' }}>
+                  <span style={{ fontSize: '13px', fontWeight: 'bold', color: '#fff' }}>Атмосфера</span>
+                  <button onClick={() => setShowVibePanel(false)} style={{ background: 'transparent', border: 0, color: '#a1a1aa', cursor: 'pointer', fontSize: '12px' }}>✕</button>
+                </div>
+
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <span style={{ fontSize: '12px', color: '#d4d4d8' }}>Lo-Fi Музыка</span>
+                    <button
+                      onClick={() => toggleVibeSetting('amethyst_vibe_ambient')}
+                      style={{
+                        background: vibeAmbient === 'on' ? '#fff' : '#ffffff0d',
+                        color: vibeAmbient === 'on' ? '#000' : '#fff',
+                        border: vibeAmbient === 'on' ? 'none' : '1px solid #ffffff24',
+                        borderRadius: '999px',
+                        padding: '4px 10px',
+                        fontSize: '11px',
+                        fontWeight: 'bold',
+                        cursor: 'pointer',
+                      }}
+                    >
+                      {vibeAmbient === 'on' ? 'Вкл' : 'Выкл'}
+                    </button>
+                  </div>
+                  {vibeAmbient === 'on' && (
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '6px' }}>
+                      <span style={{ fontSize: '10px', color: '#71717a' }}>Громкость:</span>
+                      <input
+                        type="range"
+                        min="0"
+                        max="0.4"
+                        step="0.01"
+                        value={vibeVolume}
+                        onChange={(e) => updateVibeVolume(parseFloat(e.target.value))}
+                        style={{ flex: 1, accentColor: '#fff', height: '4px', cursor: 'pointer' }}
+                      />
+                      <span style={{ fontSize: '10px', color: '#71717a', width: '24px', textAlign: 'right' }}>{Math.round(vibeVolume * 250)}%</span>
+                    </div>
+                  )}
+                </div>
+
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <span style={{ fontSize: '12px', color: '#d4d4d8' }}>Клавиатура (Thocks)</span>
+                  <button
+                    onClick={() => toggleVibeSetting('amethyst_vibe_thocks')}
+                    style={{
+                      background: vibeThocks === 'on' ? '#fff' : '#ffffff0d',
+                      color: vibeThocks === 'on' ? '#000' : '#fff',
+                      border: vibeThocks === 'on' ? 'none' : '1px solid #ffffff24',
+                      borderRadius: '999px',
+                      padding: '4px 10px',
+                      fontSize: '11px',
+                      fontWeight: 'bold',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    {vibeThocks === 'on' ? 'Вкл' : 'Выкл'}
+                  </button>
+                </div>
+
+                <div style={{ fontSize: '10px', color: '#71717a', textAlign: 'center', borderTop: '1px solid #ffffff12', paddingTop: '8px', marginTop: '4px' }}>
+                  Печатай в чате или кликай, чтобы играть!
+                </div>
+              </div>
+            )}
           </div>
         </header>
 
@@ -1399,7 +1533,11 @@ export function CodeWorkspace({ name, email, avatar, onSignOut, onHome }: Props)
         </section>
 
         <footer className="acode-compose-wrap">
-          {error && <div className="acode-error">{error}</div>}
+          {error && (
+            <div className="acode-error" style={{ color: '#fb7185', background: '#3f1f26', padding: '10px 14px', borderRadius: '12px', fontSize: '13px', marginBottom: '8px', border: '1px solid #f43f5e33' }}>
+              <strong>Ошибка:</strong> {error}
+            </div>
+          )}
           {attached && (
             <div className="acode-file">
               <span>📎 {attached.name}</span>
@@ -1454,6 +1592,52 @@ export function CodeWorkspace({ name, email, avatar, onSignOut, onHome }: Props)
           </form>
         </footer>
       </main>
+
+      {showProfileModal && (
+        <div className="modal-scrim" onClick={() => setShowProfileModal(false)} style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.65)', display: 'grid', placeItems: 'center', zIndex: 1000, backdropFilter: 'blur(8px)' }}>
+          <div className="modal" onClick={(e) => e.stopPropagation()} style={{ background: '#111113', border: '1px solid #ffffff1a', borderRadius: '24px', padding: '24px', width: 'min(420px, 94vw)', color: '#fff', position: 'relative', boxShadow: '0 20px 50px rgba(0,0,0,0.8)' }}>
+            <div className="modal-head" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '18px' }}>
+              <h3 style={{ margin: 0, fontSize: '18px', fontWeight: 900 }}>Профиль пользователя</h3>
+              <button className="icon-only" onClick={() => setShowProfileModal(false)} style={{ background: 'transparent', border: 0, color: '#a1a1aa', cursor: 'pointer', fontSize: '18px' }}>
+                ✕
+              </button>
+            </div>
+
+            <div className="acct" style={{ display: 'flex', gap: '14px', alignItems: 'center', marginBottom: '20px', borderBottom: '1px solid #ffffff12', paddingBottom: '16px' }}>
+              {avatar ? (
+                <img className="acct-ava" src={avatar} alt="" referrerPolicy="no-referrer" style={{ width: '48px', height: '48px', borderRadius: '50%', objectFit: 'cover' }} />
+              ) : (
+                <div className="acct-ava user-initial" style={{ width: '48px', height: '48px', borderRadius: '50%', background: '#ffffff1a', display: 'grid', placeItems: 'center', fontSize: '18px', fontWeight: 'bold' }}>
+                  {name.charAt(0).toUpperCase()}
+                </div>
+              )}
+              <div className="acct-info">
+                <div className="acct-name" style={{ fontWeight: 'bold', fontSize: '16px' }}>{name}</div>
+                <div className="acct-email" style={{ color: '#a1a1aa', fontSize: '14px' }}>{email || 'без email'}</div>
+              </div>
+            </div>
+
+            <div className="stats" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '10px', marginBottom: '20px', textAlign: 'center' }}>
+              <div className="stat" style={{ background: '#ffffff08', padding: '12px 8px', borderRadius: '16px', border: '1px solid #ffffff12' }}>
+                <div className="stat-num" style={{ fontSize: '20px', fontWeight: 'bold' }}>{chats.length}</div>
+                <div className="stat-lbl" style={{ fontSize: '11px', color: '#a1a1aa', marginTop: '4px' }}>чатов</div>
+              </div>
+              <div className="stat" style={{ background: '#ffffff08', padding: '12px 8px', borderRadius: '16px', border: '1px solid #ffffff12' }}>
+                <div className="stat-num" style={{ fontSize: '20px', fontWeight: 'bold' }}>{remainingMessages}</div>
+                <div className="stat-lbl" style={{ fontSize: '11px', color: '#a1a1aa', marginTop: '4px' }}>сообщений</div>
+              </div>
+              <div className="stat" style={{ background: '#ffffff08', padding: '12px 8px', borderRadius: '16px', border: '1px solid #ffffff12' }}>
+                <div className="stat-num" style={{ fontSize: '14px', fontWeight: 'bold', padding: '4px 0' }}>{isPlus() ? 'Plus' : 'Free'}</div>
+                <div className="stat-lbl" style={{ fontSize: '11px', color: '#a1a1aa', marginTop: '4px' }}>статус</div>
+              </div>
+            </div>
+
+            <div className="set-foot" style={{ color: '#71717a', fontSize: '11px', textAlign: 'center', marginTop: '12px' }}>
+              Amethyst AI · работает на Gemini
+            </div>
+          </div>
+        </div>
+      )}
 
     </div>
   );
