@@ -96,10 +96,12 @@ export function InteractionEffects() {
     }
 
     async function startBackgroundMusic() {
+      if (localStorage.getItem('amethyst_vibe_ambient') === 'off') return;
       const audio = musicRef.current;
       if (!audio || (musicTriedRef.current && !audio.paused)) return;
       musicTriedRef.current = true;
-      audio.volume = 0.12;
+      const volSetting = localStorage.getItem('amethyst_vibe_volume');
+      audio.volume = volSetting !== null ? parseFloat(volSetting) : 0.12;
       audio.loop = true;
       try {
         await audio.play();
@@ -121,6 +123,7 @@ export function InteractionEffects() {
     }
 
     function playKeyClick(soft = false) {
+      if (localStorage.getItem('amethyst_vibe_thocks') === 'off') return;
       const kit = ensureAudio();
       if (!kit) return;
       const now = kit.ctx.currentTime;
@@ -195,16 +198,33 @@ export function InteractionEffects() {
       playKeyClick();
     };
 
+    const onVibeUpdate = () => {
+      const audio = musicRef.current;
+      if (audio) {
+        if (localStorage.getItem('amethyst_vibe_ambient') === 'off') {
+          audio.pause();
+        } else {
+          const volSetting = localStorage.getItem('amethyst_vibe_volume');
+          audio.volume = volSetting !== null ? parseFloat(volSetting) : 0.12;
+          if (audio.paused && musicTriedRef.current) {
+            void audio.play().catch(() => {});
+          }
+        }
+      }
+    };
+
     window.addEventListener('pointermove', onPointerMove, { passive: true });
     window.addEventListener('pointerdown', onPointerDown, { passive: true });
     window.addEventListener('keydown', onKeyDown);
     window.addEventListener('input', onInput, true);
+    window.addEventListener('amethyst-vibe-update', onVibeUpdate);
 
     return () => {
       window.removeEventListener('pointermove', onPointerMove);
       window.removeEventListener('pointerdown', onPointerDown);
       window.removeEventListener('keydown', onKeyDown);
       window.removeEventListener('input', onInput, true);
+      window.removeEventListener('amethyst-vibe-update', onVibeUpdate);
       window.clearTimeout(touchTimer);
       const kit = kitRef.current;
       kitRef.current = null;

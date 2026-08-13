@@ -878,6 +878,28 @@ export function CodeWorkspace({ name, email, avatar, onSignOut, onHome }: Props)
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [usage, setUsage] = useState<MessageUsage>(() => readMessageUsage());
   const [showProfileModal, setShowProfileModal] = useState(false);
+  const [showVibePanel, setShowVibePanel] = useState(false);
+  const [vibeAmbient, setVibeAmbient] = useState(() => localStorage.getItem('amethyst_vibe_ambient') !== 'off' ? 'on' : 'off');
+  const [vibeThocks, setVibeThocks] = useState(() => localStorage.getItem('amethyst_vibe_thocks') !== 'off' ? 'on' : 'off');
+  const [vibeVolume, setVibeVolume] = useState(() => {
+    const vol = localStorage.getItem('amethyst_vibe_volume');
+    return vol !== null ? parseFloat(vol) : 0.12;
+  });
+
+  const toggleVibeSetting = (key: 'amethyst_vibe_ambient' | 'amethyst_vibe_thocks') => {
+    const current = localStorage.getItem(key) !== 'off' ? 'on' : 'off';
+    const next = current === 'on' ? 'off' : 'on';
+    localStorage.setItem(key, next);
+    if (key === 'amethyst_vibe_ambient') setVibeAmbient(next);
+    if (key === 'amethyst_vibe_thocks') setVibeThocks(next);
+    window.dispatchEvent(new Event('amethyst-vibe-update'));
+  };
+
+  const updateVibeVolume = (vol: number) => {
+    localStorage.setItem('amethyst_vibe_volume', String(vol));
+    setVibeVolume(vol);
+    window.dispatchEvent(new Event('amethyst-vibe-update'));
+  };
 
   const fileRef = useRef<HTMLInputElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
@@ -1239,17 +1261,127 @@ export function CodeWorkspace({ name, email, avatar, onSignOut, onHome }: Props)
       </aside>
 
       <main className="acode-main" data-empty={messages.length === 0 ? 'true' : 'false'} data-busy={busy ? 'true' : 'false'}>
-        <header className="acode-top">
+        <header className="acode-top" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '12px', position: 'relative' }}>
           <button className="acode-icon mobile-only" onClick={() => setSidebarOpen(true)} title="Меню">
             <Icon name="menu" size={17} />
           </button>
-          <div className="acode-model">
+          <div className="acode-model" style={{ flexShrink: 1, minWidth: 0 }}>
             <img className="brand-pixel-logo" src="/amethyst-icon.svg" alt="" />
             <div>
               <strong>Amethyst</strong>
               <em className="acode-limit">Осталось {remainingMessages}/{DAILY_MESSAGE_LIMIT}</em>
-              <span>{messages.length ? active.title : 'ИИ-ассистент для кода и продуктов'}</span>
+              <span style={{ textOverflow: 'ellipsis', overflow: 'hidden', whiteSpace: 'nowrap', display: 'block' }}>{messages.length ? active.title : 'ИИ-ассистент для кода и продуктов'}</span>
             </div>
+          </div>
+
+          <div className="acode-vibe-container" style={{ position: 'relative', marginLeft: 'auto' }}>
+            <button
+              onClick={() => setShowVibePanel(!showVibePanel)}
+              className="acode-vibe-btn"
+              title="Настройка атмосферы"
+              style={{
+                background: showVibePanel ? '#ffffff15' : '#ffffff09',
+                border: '1px solid #ffffff12',
+                borderRadius: '16px',
+                padding: '8px 14px',
+                color: '#fff',
+                cursor: 'pointer',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '8px',
+                fontSize: '12px',
+                fontWeight: 700,
+                transition: '0.2s',
+              }}
+            >
+              <Icon name="volume" size={15} />
+              <span className="vibe-text">Атмосфера</span>
+            </button>
+
+            {showVibePanel && (
+              <div
+                className="acode-vibe-dropdown"
+                style={{
+                  position: 'absolute',
+                  right: 0,
+                  top: 'calc(100% + 10px)',
+                  width: '240px',
+                  background: '#111113',
+                  border: '1px solid #ffffff1a',
+                  borderRadius: '20px',
+                  padding: '16px',
+                  boxShadow: '0 15px 35px rgba(0,0,0,0.6)',
+                  zIndex: 200,
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '12px',
+                }}
+              >
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid #ffffff12', paddingBottom: '8px' }}>
+                  <span style={{ fontSize: '13px', fontWeight: 'bold', color: '#fff' }}>Атмосфера</span>
+                  <button onClick={() => setShowVibePanel(false)} style={{ background: 'transparent', border: 0, color: '#a1a1aa', cursor: 'pointer', fontSize: '12px' }}>✕</button>
+                </div>
+
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <span style={{ fontSize: '12px', color: '#d4d4d8' }}>Lo-Fi Музыка</span>
+                    <button
+                      onClick={() => toggleVibeSetting('amethyst_vibe_ambient')}
+                      style={{
+                        background: vibeAmbient === 'on' ? '#fff' : '#ffffff0d',
+                        color: vibeAmbient === 'on' ? '#000' : '#fff',
+                        border: vibeAmbient === 'on' ? 'none' : '1px solid #ffffff24',
+                        borderRadius: '999px',
+                        padding: '4px 10px',
+                        fontSize: '11px',
+                        fontWeight: 'bold',
+                        cursor: 'pointer',
+                      }}
+                    >
+                      {vibeAmbient === 'on' ? 'Вкл' : 'Выкл'}
+                    </button>
+                  </div>
+                  {vibeAmbient === 'on' && (
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '6px' }}>
+                      <span style={{ fontSize: '10px', color: '#71717a' }}>Громкость:</span>
+                      <input
+                        type="range"
+                        min="0"
+                        max="0.4"
+                        step="0.01"
+                        value={vibeVolume}
+                        onChange={(e) => updateVibeVolume(parseFloat(e.target.value))}
+                        style={{ flex: 1, accentColor: '#fff', height: '4px', cursor: 'pointer' }}
+                      />
+                      <span style={{ fontSize: '10px', color: '#71717a', width: '24px', textAlign: 'right' }}>{Math.round(vibeVolume * 250)}%</span>
+                    </div>
+                  )}
+                </div>
+
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <span style={{ fontSize: '12px', color: '#d4d4d8' }}>Клавиатура (Thocks)</span>
+                  <button
+                    onClick={() => toggleVibeSetting('amethyst_vibe_thocks')}
+                    style={{
+                      background: vibeThocks === 'on' ? '#fff' : '#ffffff0d',
+                      color: vibeThocks === 'on' ? '#000' : '#fff',
+                      border: vibeThocks === 'on' ? 'none' : '1px solid #ffffff24',
+                      borderRadius: '999px',
+                      padding: '4px 10px',
+                      fontSize: '11px',
+                      fontWeight: 'bold',
+                      cursor: 'pointer',
+                    }}
+                  >
+                    {vibeThocks === 'on' ? 'Вкл' : 'Выкл'}
+                  </button>
+                </div>
+
+                <div style={{ fontSize: '10px', color: '#71717a', textAlign: 'center', borderTop: '1px solid #ffffff12', paddingTop: '8px', marginTop: '4px' }}>
+                  Печатай в чате или кликай, чтобы играть!
+                </div>
+              </div>
+            )}
           </div>
         </header>
 
