@@ -1,7 +1,6 @@
 import type { FormEvent } from 'react';
 import { motion } from 'framer-motion';
 
-// Примеры-подсказки для быстрого старта.
 const IDEAS = [
   'ментор по JavaScript',
   'помощник по Git и GitHub',
@@ -19,19 +18,20 @@ type CreateAgentFormProps = {
 export function CreateAgentForm({ wish, onWishChange, loading, onSubmit }: CreateAgentFormProps) {
   return (
     <>
-      <form onSubmit={onSubmit} className="form-row">
+      <form onSubmit={onSubmit} className="form-row gap-3">
         <motion.input
           placeholder="например: ментор по JavaScript..."
           value={wish}
-          onChange={e => onWishChange(e.target.value)}
+          onChange={(e) => onWishChange(e.target.value)}
           disabled={loading}
           whileFocus={{
             boxShadow: '0 0 0 2px var(--accent)',
           }}
+          className="flex-1"
         />
         <motion.button
           type="submit"
-          disabled={loading}
+          disabled={loading || !wish.trim()}
           whileHover={{ scale: 1.03, y: -1 }}
           whileTap={{ scale: 0.97 }}
           transition={{ type: 'spring', stiffness: 400, damping: 17 }}
@@ -43,8 +43,9 @@ export function CreateAgentForm({ wish, onWishChange, loading, onSubmit }: Creat
 
       {/* Быстрые идеи */}
       {!wish && !loading && (
-        <div className="ideas">
-          {IDEAS.map(idea => (
+        <div className="ideas mt-3">
+          <p className="text-white/50 text-sm mb-2">Или выбери идею:</p>
+          {IDEAS.map((idea) => (
             <motion.button
               key={idea}
               type="button"

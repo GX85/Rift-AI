@@ -1,29 +1,37 @@
-import { useState } from 'react';
-import { supabase } from '../lib/supabase';
-import { toast } from 'react-hot-toast';
+import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { Button, Input } from './ui';
+import { useAuth } from '../hooks/useAuth';
 import { motion } from 'framer-motion';
 
 export function Auth() {
+  const navigate = useNavigate();
+  const { signIn, signUp, isSigningIn, isSigningUp, error } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [mode, setMode] = useState<'signin' | 'signup'>('signin');
-  const [busy, setBusy] = useState(false);
+
+  const busy = isSigningIn || isSigningUp;
+
+  useEffect(() => {
+    if (error) {
+      // Error is handled by toast in the hook or we could use our own toast here
+    }
+  }, [error]);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
-    setBusy(true);
     try {
-      const fn =
-        mode === 'signup'
-          ? supabase.auth.signUp({ email, password })
-          : supabase.auth.signInWithPassword({ email, password });
-      const { error } = await fn;
-      if (error) toast.error(error.message);
-      else if (mode === 'signup') toast.success('Готово! Проверь почту, если нужно подтверждение.');
+      if (mode === 'signup') {
+        await signUp({ email, password });
+      } else {
+        await signIn({ email, password });
+      }
+      if (mode === 'signin') {
+        navigate('/');
+      }
     } catch {
-      toast.error('Что-то пошло не так. Попробуй ещё раз.');
-    } finally {
-      setBusy(false);
+      // Errors handled via error state from useAuth
     }
   }
 
@@ -38,7 +46,8 @@ export function Auth() {
         <div className="auth-logo">
           <div
             className="auth-logo-icon"
-            style={{ background: 'linear-gradient(135deg, #00d4ff, #7c5cff)' }}
+            style={{ background: 'linear-gradient(135deg, var(--accent), #7c5cff)' }}
+            aria-hidden="true"
           >
             <span style={{ fontSize: 32 }}>⚡</span>
           </div>
@@ -46,7 +55,7 @@ export function Auth() {
             Gen
             <span
               style={{
-                background: 'linear-gradient(135deg, #00d4ff, #7c5cff)',
+                background: 'linear-gradient(135deg, var(--accent), #7c5aff)',
                 WebkitBackgroundClip: 'text',
                 backgroundClip: 'text',
                 WebkitTextFillColor: 'transparent',
@@ -59,49 +68,44 @@ export function Auth() {
         </div>
 
         <form onSubmit={handleSubmit} className="form">
-          <motion.input
+          <Input
             type="email"
             placeholder="Email"
             value={email}
-            onChange={e => setEmail(e.target.value)}
+            onChange={(e) => setEmail(e.target.value)}
             required
             autoComplete="email"
-            whileFocus={{
-              boxShadow: '0 0 0 2px var(--accent)',
-            }}
+            label="Email"
           />
-          <motion.input
+          <Input
             type="password"
             placeholder="Пароль (6+ символов)"
             value={password}
-            onChange={e => setPassword(e.target.value)}
+            onChange={(e) => setPassword(e.target.value)}
             minLength={6}
             autoComplete={mode === 'signin' ? 'current-password' : 'new-password'}
             required
-            whileFocus={{
-              boxShadow: '0 0 0 2px var(--accent)',
-            }}
+            label="Пароль"
+            error={error ? error : undefined}
           />
-          <motion.button
+          <Button
             type="submit"
-            disabled={busy}
-            whileHover={{ scale: 1.03, y: -1 }}
-            whileTap={{ scale: 0.97 }}
-            transition={{ type: 'spring', stiffness: 400, damping: 17 }}
+            disabled={busy || !email || !password}
+            variant="primary"
+            loading={busy}
+            className="w-full"
           >
-            {busy ? <span className="spinner" /> : null}
-            {busy ? 'Подождите…' : mode === 'signin' ? 'Войти' : 'Создать аккаунт'}
-          </motion.button>
-          <motion.button
+            {busy ? null : mode === 'signin' ? 'Войти' : 'Создать аккаунт'}
+          </Button>
+          <Button
             type="button"
-            className="ghost"
-            style={{ marginTop: 14, width: '100%' }}
+            variant="ghost"
+            className="w-full mt-3"
             onClick={() => setMode(mode === 'signin' ? 'signup' : 'signin')}
-            whileHover={{ scale: 1.02 }}
-            whileTap={{ scale: 0.98 }}
+            disabled={busy}
           >
             {mode === 'signin' ? 'Нет аккаунта? Зарегистрироваться' : 'Уже есть аккаунт? Войти'}
-          </motion.button>
+          </Button>
         </form>
       </motion.div>
     </div>

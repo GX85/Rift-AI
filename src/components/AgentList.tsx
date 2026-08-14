@@ -1,11 +1,12 @@
 import type { Agent } from '../types';
 import { AgentCard } from './AgentCard';
-import { motion, AnimatePresence } from 'framer-motion';
 import { AgentCardSkeleton } from './AgentCardSkeleton';
+import { motion, AnimatePresence } from 'framer-motion';
 
 type AgentListProps = {
   agents: Agent[];
   loading: boolean;
+  isCreating: boolean;
   onSelect: (agent: Agent) => void;
   onEdit: (agent: Agent, e: React.MouseEvent) => void;
   onRemove: (id: string, e: React.MouseEvent) => void;
@@ -23,21 +24,30 @@ const itemVariants = {
   },
 };
 
-export function AgentList({ agents, loading, onSelect, onEdit, onRemove }: AgentListProps) {
+export function AgentList({
+  agents,
+  loading,
+  isCreating,
+  onSelect,
+  onEdit,
+  onRemove,
+}: AgentListProps) {
+  const visibleAgents = agents.filter((a) => a.id !== 'temp-creation-placeholder');
+
   return (
     <>
       <div className="section-label">
         <span>Мои агенты</span>
-        {!loading && <span className="count-pill">{agents.length}</span>}
+        {!loading && <span className="count-pill">{visibleAgents.length}</span>}
       </div>
 
-      {loading && agents.length === 0 ? (
+      {loading && visibleAgents.length === 0 ? (
         <div className="grid">
           {[...Array(4)].map((_, i) => (
-            <AgentCardSkeleton key={i} />
+            <AgentCardSkeleton key={`skeleton-${i}`} />
           ))}
         </div>
-      ) : agents.length === 0 ? (
+      ) : visibleAgents.length === 0 && !isCreating ? (
         <div className="empty">
           <div className="empty-icon">🤖</div>
           <h3>Пока нет агентов</h3>
@@ -46,7 +56,7 @@ export function AgentList({ agents, loading, onSelect, onEdit, onRemove }: Agent
       ) : (
         <motion.div layout className="grid">
           <AnimatePresence initial={false}>
-            {agents.map(agent => (
+            {agents.map((agent) => (
               <motion.div
                 key={agent.id}
                 layout
@@ -54,8 +64,9 @@ export function AgentList({ agents, loading, onSelect, onEdit, onRemove }: Agent
                 initial="hidden"
                 animate="visible"
                 exit="exit"
+                transition={{ type: 'spring', stiffness: 500, damping: 30 }}
               >
-                {agent.name === 'Создание агента...' ? (
+                {agent.name === 'Создание агента...' || agent.id === 'temp-creation-placeholder' ? (
                   <AgentCardSkeleton />
                 ) : (
                   <AgentCard

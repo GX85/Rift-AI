@@ -1,45 +1,39 @@
-import { useEffect, useState } from 'react';
-import type { Session } from '@supabase/supabase-js';
+import { useEffect } from 'react';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { supabase } from './lib/supabase';
 import { Toaster } from 'react-hot-toast';
-import { BrowserRouter, Routes, Route, Link, Navigate } from 'react-router-dom';
 import { Auth } from './components/Auth';
 import { Agents } from './components/Agents';
 import { ProfilePage } from './components/ProfilePage';
 import { ChatPage } from './pages/ChatPage';
 import { OnboardingModal } from './components/OnboardingModal';
-import { useProfile } from './hooks/useProfile';
+import { useAuth } from './hooks/useAuth';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import Spline from '@splinetool/react-spline';
 
-export default function App() {
-  const [session, setSession] = useState<Session | null>(null);
-  const [loading, setLoading] = useState(true);
+function AppContent() {
+  const { session, isLoading: authLoading } = useAuth();
   const [showOnboarding, setShowOnboarding] = useState(false);
 
-  const { profile } = useProfile(session?.user ?? null);
-
+  // Onboarding check
   useEffect(() => {
-    supabase.auth.getSession().then(({ data }) => {
-      setSession(data.session);
-      setLoading(false);
-    });
-    const { data: sub } = supabase.auth.onAuthStateChange((_event, s) => {
-      setSession(s);
-    });
-    return () => sub.subscription.unsubscribe();
-  }, []);
-
-  useEffect(() => {
-    if (profile && !profile.has_seen_onboarding) {
+    // Check if user has seen onboarding from localStorage or profile
+    if (session?.user && !localStorage.getItem(`onboarding-seen-${session.user.id}`)) {
       setShowOnboarding(true);
     }
-  }, [profile]);
+  }, [session]);
 
-  if (loading)
+  const handleOnboardingComplete = () => {
+    if (session?.user) {
+      localStorage.setItem(`onboarding-seen-${session.user.id}`, 'true');
+      setShowOnboarding(false);
+    }
+  };
+
+  if (authLoading) {
     return (
       <div className="center-loading" style={{ minHeight: '100vh' }}>
-        <span
+        <div
           className="spinner"
           style={{
             borderColor: 'rgba(0,212,255,0.2)',
@@ -50,9 +44,10 @@ export default function App() {
             borderWidth: 3,
           }}
         />
-        <span style={{ color: 'var(--soft)', fontSize: 14 }}>Загрузка Gen.ai…</span>
+        <span style={{ color: 'var(--text-secondary)', fontSize: 14 }}>Загрузка Gen.ai…</span>
       </div>
     );
+  }
 
   return (
     <BrowserRouter>
@@ -63,7 +58,7 @@ export default function App() {
             toastOptions={{
               style: {
                 background: 'var(--card-solid)',
-                color: 'var(--ink)',
+                color: 'var(--text-primary)',
                 border: '1px solid var(--line-strong)',
                 borderRadius: '12px',
                 fontSize: '14px',
@@ -73,21 +68,20 @@ export default function App() {
 
           {session && (
             <header className="header">
-              <Link to="/" className="brand">
+              <div className="brand" onClick={() => window.location.href = '/'}>
                 <div
                   className="brand-logo"
-                  style={{ background: 'linear-gradient(135deg, #00d4ff, #7c5cff)' }}
+                  style={{ background: 'linear-gradient(135deg, var(--accent), #7c5cff)' }}
                 >
                   <span style={{ fontSize: 18 }}>⚡</span>
                 </div>
                 <span className="brand-name">Gen</span>
                 <span className="brand-tag">.ai</span>
-              </Link>
+              </div>
               <div className="header-right">
-                <Link to="/profile" className="user-pill">
-                  {profile && <span className="level-pill">Lvl {profile.level}</span>}
+                <a href="/profile" className="user-pill">
                   {session.user.email}
-                </Link>
+                </a>
                 <button className="ghost" onClick={() => supabase.auth.signOut()}>
                   Выйти
                 </button>
@@ -107,23 +101,38 @@ export default function App() {
                     <Agents />
                   </div>
                 ) : (
-                  <Navigate to="/auth" />
+                  <Navigate to="/auth" replace />
                 )
               }
             />
-            <Route path="/auth" element={!session ? <Auth /> : <Navigate to="/" />} />
+            <Route
+              path="/auth"
+              element={!session ? <Auth /> : <Navigate to="/" replace />}
+            />
             <Route
               path="/chat/:agentId"
-              element={session ? <ChatPage /> : <Navigate to="/auth" />}
+              element={session ? <ChatPage /> : <Navigate to="/auth" replace />}
             />
-            <Route path="/profile" element={session ? <ProfilePage /> : <Navigate to="/auth" />} />
+            <Route
+              path="/profile"
+              element={session ? <ProfilePage /> : <Navigate to="/auth" replace />}
+            />
           </Routes>
 
           {showOnboarding && session && (
-            <OnboardingModal user_id={session.user.id} onClose={() => setShowOnboarding(false)} />
+            <OnboardingModal
+              user_id={session.user.id}
+              onClose={handleOnboardingComplete}
+            />
           )}
         </div>
       </ErrorBoundary>
     </BrowserRouter>
   );
+}
+
+import { useState } from 'react';
+
+export default function App() {
+  return <AppContent />;
 }

@@ -30,10 +30,10 @@ export function AgentCard({ agent, onSelect, onEdit, onRemove }: AgentCardProps)
         <button className="outline small grow" onClick={() => onSelect(agent)}>
           Открыть чат
         </button>
-        <button className="icon-btn" title="Редактировать" onClick={e => onEdit(agent, e)}>
+        <button className="icon-btn" title="Редактировать" onClick={(e) => onEdit(agent, e)}>
           ✏️
         </button>
-        <button className="icon-btn" title="Удалить" onClick={e => onRemove(agent.id, e)}>
+        <button className="icon-btn" title="Удалить" onClick={(e) => onRemove(agent.id, e)}>
           🗑
         </button>
       </div>

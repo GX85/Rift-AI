@@ -1,89 +1,115 @@
 import { useState, useEffect } from 'react';
-import { motion } from 'framer-motion';
 import type { Agent, GeneratedAgent } from '../types';
-import { toast } from 'react-hot-toast';
+import { Modal, Input, Button, ToastProvider, useToast } from './ui';
+import { useAgents } from '../hooks/useAgents';
 
-type EditAgentModalProps = {
-  agent: Agent;
-  onClose: () => void;
-  onSave: (id: string, updates: Partial<GeneratedAgent>) => Promise<void>;
-};
+const MODEL_OPTIONS: Array<{ value: Agent['model']; label: string }> = [
+  { value: 'gemini-2.5-flash', label: 'Gemini 2.5 Flash (быстрый)' },
+  { value: 'gemini-2.5-pro', label: 'Gemini 2.5 Pro (мощный)' },
+  { value: 'gemini-2.0-flash', label: 'Gemini 2.0 Flash' },
+];
 
-export function EditAgentModal({ agent, onClose, onSave }: EditAgentModalProps) {
+export function EditAgentModal({ agent, onClose }: { agent: Agent; onClose: () => void }) {
   const [name, setName] = useState(agent.name);
   const [description, setDescription] = useState(agent.description);
   const [systemPrompt, setSystemPrompt] = useState(agent.system_prompt);
+  const [model, setModel] = useState<Agent['model']>(agent.model);
   const [saving, setSaving] = useState(false);
+  const { success, error: showError } = useToast();
 
   useEffect(() => {
     setName(agent.name);
     setDescription(agent.description);
     setSystemPrompt(agent.system_prompt);
+    setModel(agent.model);
   }, [agent]);
+
+  const { updateAgent } = useAgents();
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     setSaving(true);
     try {
-      await onSave(agent.id, { name, description, system_prompt: systemPrompt });
-      toast.success('Агент сохранён');
+      await updateAgent({ id: agent.id, updates: { name, description, system_prompt: systemPrompt, model } as Partial<GeneratedAgent> });
+      success('Агент сохранён');
       onClose();
-    } catch (error) {
-      const message = error instanceof Error ? error.message : 'Неизвестная ошибка';
-      toast.error('Не удалось сохранить: ' + message);
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Неизвестная ошибка';
+      showError('Не удалось сохранить: ' + message);
     } finally {
       setSaving(false);
     }
   };
 
   return (
-    <motion.div
-      className="modal-overlay"
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-    >
-      <motion.div
-        className="modal-card"
-        initial={{ y: 20, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        exit={{ y: 20, opacity: 0 }}
-        transition={{ type: 'spring', stiffness: 300, damping: 30 }}
+    <ToastProvider>
+      <Modal
+        isOpen={true}
+        onClose={onClose}
+        title="Редактировать агента"
+        size="lg"
       >
-        <div className="modal-header">
-          <h3 className="modal-title">Редактировать агента</h3>
-          <button onClick={onClose} className="modal-close">
-            ×
-          </button>
-        </div>
-        <form onSubmit={handleSave} className="form">
-          <label>
-            Имя
-            <input value={name} onChange={e => setName(e.target.value)} required />
-          </label>
-          <label>
-            Описание
-            <input value={description} onChange={e => setDescription(e.target.value)} />
-          </label>
-          <label>
-            Системный промпт (роль и задача агента)
+        <form onSubmit={handleSave} className="space-y-4">
+          <Input
+            label="Имя"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            required
+          />
+          <Input
+            label="Описание"
+            value={description}
+            onChange={(e) => setDescription(e.target.value)}
+            placeholder="Краткое описание что делает агент"
+          />
+          <div>
+            <label className="block text-sm font-medium text-white/80 mb-1.5">
+              Модель
+            </label>
+            <select
+              value={model}
+              onChange={(e) => setModel(e.target.value as Agent['model'])}
+              className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-white focus:outline-none focus:ring-2 focus:ring-[var(--accent)]"
+            >
+              {MODEL_OPTIONS.map((opt) => (
+                <option key={opt.value} value={opt.value} className="bg-[#111827]">
+                  {opt.label}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label className="block text-sm font-medium text-white/80 mb-1.5">
+              Системный промпт (роль и задача агента)
+            </label>
             <textarea
               value={systemPrompt}
-              onChange={e => setSystemPrompt(e.target.value)}
+              onChange={(e) => setSystemPrompt(e.target.value)}
               rows={8}
               required
+              className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-white placeholder:text-white/40 font-mono text-sm resize-y focus:outline-none focus:ring-2 focus:ring-[var(--accent)]"
             />
-          </label>
-          <div className="form-actions">
-            <button type="button" className="ghost" onClick={onClose} disabled={saving}>
+          </div>
+          <div className="flex gap-3 pt-2">
+            <Button
+              type="button"
+              variant="ghost"
+              onClick={onClose}
+              disabled={saving}
+            >
               Отмена
-            </button>
-            <button type="submit" disabled={saving}>
-              {saving ? <span className="spinner" /> : 'Сохранить'}
-            </button>
+            </Button>
+            <Button
+              type="submit"
+              variant="primary"
+              loading={saving}
+              disabled={saving}
+            >
+              Сохранить
+            </Button>
           </div>
         </form>
-      </motion.div>
-    </motion.div>
+      </Modal>
+    </ToastProvider>
   );
 }

@@ -1,7 +1,9 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '../lib/supabase';
-import type { Agent, GeneratedAgent } from '../types';
+import type { Agent } from '../types';
 import { z } from 'zod';
+
+export const AGENTS_QUERY_KEY = ['agents'] as const;
 
 const BUILDER_SYSTEM = `Ты — конструктор ИИ-ассистентов для вайб-кодинга и управления проектами. Твоя задача — по желанию пользователя спроектировать одного умного, полезного ассистента с уникальным характером.
 
@@ -38,8 +40,6 @@ const BUILDER_SYSTEM = `Ты — конструктор ИИ-ассистент�
      держится своей роли и не уходит в сторону.
   Пиши по-русски, живым языком, 6-10 предложений. Это «мозг» агента — чем точнее, тем умнее агент.`;
 
-// Схема для валидации ответа от ИИ с помощью Zod.
-// Гарантирует, что у агента всегда будет имя и системный промпт.
 const GeneratedAgentSchema = z.object({
   name: z.string().min(1),
   description: z.string().default(''),
@@ -59,79 +59,125 @@ const GeneratedAgentSchema = z.object({
     .default('gemini-2.5-flash'),
 });
 
+export type GeneratedAgent = z.infer<typeof GeneratedAgentSchema>;
+
 function parseAgent(text: string): GeneratedAgent | null {
   const jsonRegex = /\{[\s\S]*\}/;
   const match = text.match(jsonRegex);
   if (!match) return null;
   try {
     const obj = JSON.parse(match[0]);
-    // Используем safeParse, чтобы не выбрасывать исключение при ошибке валидации
     const result = GeneratedAgentSchema.safeParse(obj);
-    if (result.success) {
-      return result.data;
-    }
+    if (result.success) return result.data;
     return null;
   } catch {
     return null;
   }
 }
 
-// Новый парсер для частичных данных из стрима
-function parsePartialAgent(text: string): Partial<GeneratedAgent> {
-  const find = (key: string) => {
-    // Этот RegExp находит последнее вхождение ключа и захватывает его значение.
-    // Он справляется с экранированными кавычками внутри строкового значения.
-    const regex = new RegExp(`"${key}":\\s*"((?:[^"\\\\]|\\\\.)*)"`, 'g');
-    let lastMatch: RegExpExecArray | null = null;
-    let currentMatch: RegExpExecArray | null;
-    while ((currentMatch = regex.exec(text)) !== null) {
-      lastMatch = currentMatch;
-    }
+async function fetchAgents(): Promise<Agent[]> {
+  const { data, error } = await supabase
+    .from('agents')
+    .select('id, user_id, name, description, system_prompt, avatar_seed, model, created_at')
+    .order('created_at', { ascending: false });
+  if (error) throw error;
+  return (data as Agent[]) ?? [];
+}
 
-    if (lastMatch && lastMatch[1] !== undefined) {
-      try {
-        // JSON.parse на строке в кавычках для корректного анэскейпинга
-        return JSON.parse(`"${lastMatch[1]}"`);
-      } catch {
-        return lastMatch[1]; // Возвращаем как есть при ошибке парсинга
-      }
-    }
-    return undefined;
-  };
+async function createAgentApi(wish: string, model?: string): Promise<Agent> {
+  const {
+    data: { session },
+  } = await supabase.auth.getSession();
+  if (!session) throw new Error('Not authenticated');
 
-  return {
-    name: find('name'),
-    description: find('description'),
-  };
+  const response = await fetch(
+    `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/ai`,
+    {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${session.access_token}`,
+      },
+      body: JSON.stringify({
+        prompt: wish.trim(),
+        system: BUILDER_SYSTEM,
+        model: model || 'gemini-2.5-flash',
+      }),
+    }
+  );
+
+  if (!response.ok) {
+    const errText = await response.text();
+    throw new Error(`Ошибка вызова функции: ${errText}`);
+  }
+  if (!response.body) throw new Error('Ответ не содержит тела.');
+
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let fullContent = '';
+
+  while (true) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    fullContent += decoder.decode(value, { stream: true });
+  }
+
+  const generated = parseAgent(fullContent);
+  if (!generated) {
+    throw new Error(
+      'Не получилось разобрать ответ ИИ. Попробуй переформулировать желание.'
+    );
+  }
+
+  const { data: newAgent, error: dbError } = await supabase
+    .from('agents')
+    .insert({ ...generated, model: 'gemini-2.5-flash' })
+    .select()
+    .single();
+
+  if (dbError) throw dbError;
+  if (!newAgent) throw new Error('Не удалось получить созданного агента из базы.');
+
+  return newAgent as Agent;
+}
+
+async function updateAgentApi(id: string, updates: Partial<GeneratedAgent>): Promise<Agent> {
+  const { data: updatedAgent, error } = await supabase
+    .from('agents')
+    .update(updates)
+    .eq('id', id)
+    .select()
+    .single();
+
+  if (error) throw error;
+  if (!updatedAgent) throw new Error('Не удалось обновить агента');
+  return updatedAgent as Agent;
+}
+
+async function removeAgentApi(id: string): Promise<void> {
+  const { error } = await supabase.from('agents').delete().eq('id', id);
+  if (error) throw error;
 }
 
 export function useAgents() {
-  const [agents, setAgents] = useState<Agent[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
-  const [editingAgent, setEditingAgent] = useState<Agent | null>(null);
+  const queryClient = useQueryClient();
 
-  const loadAgents = useCallback(async () => {
-    const { data, error } = await supabase
-      .from('agents')
-      .select('id, user_id, name, description, system_prompt, avatar_seed, model, created_at')
-      .order('created_at', { ascending: false });
-    if (error) {
-      setError(error.message);
-    } else {
-      setAgents((data as Agent[]) ?? []);
-    }
-    setLoading(false);
-  }, []);
+  const {
+    data: agents = [],
+    isLoading,
+    error,
+    refetch,
+  } = useQuery({
+    queryKey: AGENTS_QUERY_KEY,
+    queryFn: fetchAgents,
+  });
 
-  useEffect(() => {
-    loadAgents();
-  }, [loadAgents]);
-
-  const createAgent = useCallback(
-    async (wish: string, model?: string) => {
-      if (!wish.trim() || loading) return;
-
+  const createMutation = useMutation({
+    mutationFn: ({ wish, model }: { wish: string; model?: string }) =>
+      createAgentApi(wish, model),
+    onMutate: async (_variables) => {
+      await queryClient.cancelQueries({ queryKey: AGENTS_QUERY_KEY });
+      const previousAgents = queryClient.getQueryData<Agent[]>(AGENTS_QUERY_KEY);
       const tempId = `temp-${Date.now()}`;
       const tempAgent: Agent = {
         id: tempId,
@@ -140,130 +186,81 @@ export function useAgents() {
         description: 'Идёт генерация...',
         system_prompt: '',
         avatar_seed: null,
-        model: (model as any) || 'gemini-2.5-flash',
+        model: 'gemini-2.5-flash' as const,
         created_at: new Date().toISOString(),
       };
-
-      setAgents(prev => [tempAgent, ...prev]);
-      setLoading(true);
-      setError('');
-
-      try {
-        // Для стриминга используем fetch вместо invoke
-        const {
-          data: { session },
-        } = await supabase.auth.getSession();
-        if (!session) throw new Error('Not authenticated');
-
-        const response = await fetch(`${import.meta.env.VITE_SUPABASE_URL}/functions/v1/ai`, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Authorization: `Bearer ${session.access_token}`,
-          },
-          body: JSON.stringify({ prompt: wish.trim(), system: BUILDER_SYSTEM }),
-        });
-
-        if (!response.ok) {
-          const errText = await response.text();
-          throw new Error(`Ошибка вызова функции: ${errText}`);
-        }
-        if (!response.body) throw new Error('Ответ не содержит тела.');
-
-        const reader = response.body.getReader();
-        const decoder = new TextDecoder();
-        let fullContent = '';
-
-        while (true) {
-          const { done, value } = await reader.read();
-          if (done) break;
-          fullContent += decoder.decode(value, { stream: true });
-
-          const partial = parsePartialAgent(fullContent);
-
-          setAgents(prev =>
-            prev.map(a =>
-              a.id === tempId
-                ? {
-                    ...a,
-                    name: partial.name ?? a.name,
-                    description: partial.description ?? a.description,
-                  }
-                : a
-            )
-          );
-        }
-
-        const generated = parseAgent(fullContent);
-        if (!generated) {
-          throw new Error('Не получилось разобрать ответ ИИ. Попробуй переформулировать желание.');
-        }
-
-        const { data: newAgent, error: dbError } = await supabase
-          .from('agents')
-          .insert({ ...generated, model: 'gemini-2.5-flash' })
-          .select()
-          .single();
-
-        if (dbError) throw dbError;
-        if (!newAgent) throw new Error('Не удалось получить созданного агента из базы.');
-
-        setAgents(prev => prev.map(a => (a.id === tempId ? newAgent : a)));
-      } catch (err) {
-        const message = err instanceof Error ? err.message : 'Произошла неизвестная ошибка.';
-        setError(message);
-        setAgents(prev => prev.filter(a => a.id !== tempId));
-        throw err; // Re-throw for component to handle
-      } finally {
-        setLoading(false);
+      queryClient.setQueryData<Agent[]>(AGENTS_QUERY_KEY, (old) => [
+        tempAgent,
+        ...(old ?? []),
+      ]);
+      return { previousAgents, tempId };
+    },
+    onError: (_err, _variables, context) => {
+      if (context?.previousAgents) {
+        queryClient.setQueryData(AGENTS_QUERY_KEY, context.previousAgents);
       }
     },
-    [loading]
-  );
+    onSuccess: (newAgent, _variables, context) => {
+      queryClient.setQueryData<Agent[]>(AGENTS_QUERY_KEY, (old) =>
+        old?.map((a) => (a.id === context?.tempId ? newAgent : a)) ?? []
+      );
+    },
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: AGENTS_QUERY_KEY });
+    },
+  });
 
-  const updateAgent = useCallback(async (id: string, updates: Partial<GeneratedAgent>) => {
-    // Модальное окно показывает состояние сохранения, поэтому мы обновляем список
-    // только после успешного ответа от сервера. Это упрощает обработку ошибок.
-    const { data: updatedAgent, error: updateError } = await supabase
-      .from('agents')
-      .update(updates)
-      .eq('id', id)
-      .select()
-      .single();
-
-    if (updateError) {
-      setError(updateError.message);
-      throw updateError; // Передаём ошибку выше, чтобы компонент мог её обработать
-    }
-
-    if (updatedAgent) {
-      setAgents(prev => prev.map(agent => (agent.id === id ? updatedAgent : agent)));
-    }
-    // Компонент, который вызвал эту функцию, сам закроет модальное окно при успехе.
-  }, []);
-
-  const removeAgent = useCallback(
-    async (id: string) => {
-      const originalAgents = agents;
-      setAgents(prev => prev.filter(agent => agent.id !== id));
-      const { error } = await supabase.from('agents').delete().eq('id', id);
-      if (error) {
-        setError(error.message);
-        setAgents(originalAgents);
+  const updateMutation = useMutation({
+    mutationFn: ({ id, updates }: { id: string; updates: Partial<GeneratedAgent> }) =>
+      updateAgentApi(id, updates),
+    onMutate: async ({ id, updates }) => {
+      await queryClient.cancelQueries({ queryKey: AGENTS_QUERY_KEY });
+      const previousAgents = queryClient.getQueryData<Agent[]>(AGENTS_QUERY_KEY);
+      queryClient.setQueryData<Agent[]>(AGENTS_QUERY_KEY, (old) =>
+        old?.map((a) => (a.id === id ? { ...a, ...updates } : a)) ?? []
+      );
+      return { previousAgents };
+    },
+    onError: (_err, _variables, context) => {
+      if (context?.previousAgents) {
+        queryClient.setQueryData(AGENTS_QUERY_KEY, context.previousAgents);
       }
     },
-    [agents]
-  );
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: AGENTS_QUERY_KEY });
+    },
+  });
+
+  const removeMutation = useMutation({
+    mutationFn: (id: string) => removeAgentApi(id),
+    onMutate: async (id) => {
+      await queryClient.cancelQueries({ queryKey: AGENTS_QUERY_KEY });
+      const previousAgents = queryClient.getQueryData<Agent[]>(AGENTS_QUERY_KEY);
+      queryClient.setQueryData<Agent[]>(AGENTS_QUERY_KEY, (old) =>
+        old?.filter((a) => a.id !== id)
+      );
+      return { previousAgents };
+    },
+    onError: (_err, _variables, context) => {
+      if (context?.previousAgents) {
+        queryClient.setQueryData(AGENTS_QUERY_KEY, context.previousAgents);
+      }
+    },
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: AGENTS_QUERY_KEY });
+    },
+  });
 
   return {
     agents,
-    loading,
-    error,
-    createAgent,
-    updateAgent,
-    removeAgent,
-    setError,
-    editingAgent,
-    setEditingAgent,
+    isLoading,
+    error: error?.message ?? '',
+    createAgent: createMutation.mutateAsync,
+    updateAgent: updateMutation.mutateAsync,
+    removeAgent: removeMutation.mutateAsync,
+    refetch,
+    isCreating: createMutation.isPending,
+    isUpdating: updateMutation.isPending,
+    isRemoving: removeMutation.isPending,
   };
 }

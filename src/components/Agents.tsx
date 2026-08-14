@@ -2,77 +2,33 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAgents } from '../hooks/useAgents';
 import { AgentList } from './AgentList';
+import { Modal, Button, ToastProvider } from './ui';
+import { EditAgentModal } from './EditAgentModal';
+import { CreateAgentForm } from './CreateAgentForm';
+import { motion } from 'framer-motion';
 import { toast } from 'react-hot-toast';
 import type { Agent } from '../types';
-import { motion } from 'framer-motion';
-import { EditAgentModal } from './EditAgentModal'; // Assuming this exists
-
-function AgentCreator({
-  onCreate,
-  loading,
-}: {
-  onCreate: (wish: string) => void;
-  loading: boolean;
-}) {
-  const [wish, setWish] = useState('');
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    onCreate(wish);
-    setWish('');
-  };
-
-  return (
-    <div className="card" style={{ marginBottom: 24 }}>
-      <h2 style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-        <span style={{ fontSize: 24 }}>💡</span> Создать нового агента
-      </h2>
-      <p className="subtitle">
-        Опиши в одном предложении, какого ИИ-помощника ты хочешь. RIFT сделает остальное.
-      </p>
-      <form onSubmit={handleSubmit} className="form-row">
-        <input
-          placeholder="Например: Помощник для написания сценариев к видео"
-          value={wish}
-          onChange={e => setWish(e.target.value)}
-          disabled={loading}
-        />
-        <motion.button
-          type="submit"
-          disabled={loading || !wish.trim()}
-          whileHover={{ scale: 1.03, y: -1 }}
-          whileTap={{ scale: 0.97 }}
-        >
-          {loading ? <span className="spinner" /> : 'Создать'}
-        </motion.button>
-      </form>
-    </div>
-  );
-}
 
 export function Agents() {
   const navigate = useNavigate();
   const {
     agents,
-    loading,
+    isLoading,
     createAgent,
-    updateAgent,
     removeAgent,
     error,
-    editingAgent,
-    setEditingAgent,
+    isCreating,
   } = useAgents();
-  const [isCreating, setIsCreating] = useState(false);
+  const [isFormOpen, setIsFormOpen] = useState(false);
+  const [editingAgent, setEditingAgent] = useState<Agent | null>(null);
 
   const handleCreate = async (wish: string) => {
     if (!wish.trim()) return;
-    setIsCreating(true);
     try {
-      await createAgent(wish);
+      await createAgent({ wish });
+      setIsFormOpen(false);
     } catch {
-      // Error is already handled and toasted in the hook
-    } finally {
-      setIsCreating(false);
+      // Error already handled by toast
     }
   };
 
@@ -93,23 +49,93 @@ export function Agents() {
   };
 
   return (
-    <>
-      <AgentCreator onCreate={handleCreate} loading={isCreating} />
-      {error && <p className="message">{error}</p>}
+    <ToastProvider>
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.3 }}
+        className="mb-6"
+      >
+        <Button
+          variant="primary"
+          size="lg"
+          onClick={() => setIsFormOpen(true)}
+          disabled={isCreating}
+          className="w-full md:w-auto"
+        >
+          + Создать агента
+        </Button>
+      </motion.div>
+
+      {error && (
+        <motion.p
+          className="text-red-400 text-sm mb-4"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          role="alert"
+        >
+          {error}
+        </motion.p>
+      )}
+
       <AgentList
         agents={agents}
-        loading={loading && agents.length === 0}
+        loading={isLoading}
+        isCreating={isCreating}
         onSelect={handleSelect}
         onEdit={handleEdit}
         onRemove={handleRemove}
       />
+
+      {isFormOpen && (
+        <AgentCreatorModal
+          open={isFormOpen}
+          onClose={() => setIsFormOpen(false)}
+          onCreate={handleCreate}
+          loading={isCreating}
+        />
+      )}
+
       {editingAgent && (
         <EditAgentModal
           agent={editingAgent}
           onClose={() => setEditingAgent(null)}
-          onSave={updateAgent}
         />
       )}
-    </>
+    </ToastProvider>
+  );
+}
+
+type AgentCreatorModalProps = {
+  open: boolean;
+  onClose: () => void;
+  onCreate: (wish: string) => Promise<void>;
+  loading: boolean;
+};
+
+function AgentCreatorModal({ open, onClose, onCreate, loading }: AgentCreatorModalProps) {
+  const [wish, setWish] = useState('');
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    await onCreate(wish);
+    if (!loading) setWish('');
+  };
+
+  return (
+    <Modal
+      isOpen={open}
+      onClose={onClose}
+      title="Создать нового агента"
+      description="Опиши в одном предложении, какого ИИ-помощника ты хочешь. RIFT сделает остальное."
+      size="lg"
+    >
+      <CreateAgentForm
+        wish={wish}
+        onWishChange={setWish}
+        loading={loading}
+        onSubmit={handleSubmit}
+      />
+    </Modal>
   );
 }
